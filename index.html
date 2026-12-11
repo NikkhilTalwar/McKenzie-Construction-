@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html class="is-preloading">
+<head>
+    <meta charset="UTF-8" />
+    <title>McKenzie Construction Services</title>
+    <!-- fonts: connect to Google early and load the stylesheet directly (an @import inside a
+         <style> waits for the page CSS first). Only the families and upright styles in use. -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@100;300;400;500;700;800;900&family=Anton+SC&family=Jost:wght@100..900&family=Playfair+Display:wght@400..900&display=swap">
+    <link rel="stylesheet" href="style.css" /> 
+</head>
+<body>
+
+    <!-- preloader: covers the page until everything has loaded (Main.js) -->
+    <div class="preloader" aria-hidden="true">
+        <div class="preloader-inner">
+            <span class="preloader-count">0%</span>
+            <div class="preloader-bar"><div class="preloader-bar-fill"></div></div>
+        </div>
+    </div>
+
+    <!-- nav + menu live outside ScrollSmoother so position:fixed is relative to the screen -->
+      <nav class="site-nav">
+          <div class="nav-logo"><a href="/">Mckenzie</a></div>
+          <button class="nav-toggler">Menu</button>
+      </nav>
+      <nav class="menu">
+          <!-- coloured cards that slide in just ahead of the menu card, as a trail behind it -->
+          <div class="menu-trail"></div>
+          <div class="menu-trail"></div>
+          <div class="menu-trail"></div>
+          <div class= "menu-bg"></div>
+
+          <a class="menu-item" href="#services">
+              <span class="item-index">01</span>
+              <span class="item-label">Services</span>
+              <span class="item-divider"></span>
+          </a>
+          <a class="menu-item sans" href="#process">
+              <span class="item-index"> 02</span>
+              <span class="item-label">Process</span>
+              <span class="item-divider"></span>
+          </a>
+          <a class="menu-item sans" href="#operations">
+              <span class="item-index"> 03</span>
+              <span class="item-label"> Operations</span>
+              <span class="item-divider"></span>
+          </a>
+          <a class="menu-item" href="#portfolio">
+              <span class="item-index"> 04</span>
+              <span class="item-label"> Portfolio</span>
+              <span class="item-divider"></span>
+          </a>
+          <a class="menu-item" href="#contact">
+              <span class="item-index"> 05</span>
+              <span class="item-label"> Contact</span>
+              <span class="item-divider"></span>
+          </a>
+          <!-- <a class="menu-item" href="/contact">
+              <span class="item-index"> 06</span>
+              <span class="item-label"> Contact</span>
+              <span class="item-divider"></span>
+          </a> -->
+      </nav>
+
+  <div id="smooth-wrapper">
+        <div id="smooth-content">
+
+            <!-- <header> -->
+                <!-- <section class="hero"></section> -->
+                <!-- <div class="nav">
+                        
+                    <img class="logo" src="Media/logo.svg" alt="Logo">
+                    <div class="nav-logo"><a href="/">Mckenzie</a></div>
+                    <nav class="primary-navigation"> 
+                        <ul>
+                            <li><a href="#">Menu</a></li>
+                        </ul>
+                    </nav>
+
+                </div>  -->
+
+            <!-- </header> -->
+            <div class="wrapper">
+            
+                <section class="about-us">
+
+                    <!-- 5 landing photos side by side behind the heading; hovering one widens it to show
+                         the whole photo while the others narrow and shrink slightly (Main.js) -->
+                    <div class="landing-panels" aria-hidden="true">
+                        <div class="landing-panel"><img class="landing-img" src="Media/web/Landing2.webp" alt=""></div>
+                        <div class="landing-panel"><img class="landing-img" src="Media/web/Landing1.webp" alt=""></div>
+                        <div class="landing-panel"><img class="landing-img" src="Media/web/Landing3.webp" alt=""></div>
+                        <div class="landing-panel"><img class="landing-img" src="Media/web/Landing4.webp" alt=""></div>
+                        <div class="landing-panel"><img class="landing-img" src="Media/web/Landing5.webp" alt=""></div>
+                    </div>
+
+                    <!-- preloader background, kept under the heading: the heading animates in on it,
+                         then it fades to show the photos (Main.js) -->
+                    <div class="hero-cover" aria-hidden="true"></div>
+
+                    <div class="wrap-about">
+
+                    <span class="about-text">
+                        BRINGING DREAMS OF
+                        A BETTER HOME TO LIFE.
+                    </span>
+                    </div>
+                </section>
+
+            </div>
+
+            <section class="services" id="services">
+            <!-- background curve (from Media/Services Vector.svg), drawn on scroll in Main.js -->
+            <!-- <svg class="services-vector" viewBox="0 0 1852 811" fill="none" aria-hidden="true">
+                <path d="M1775.74 7.57617C1053.69 374.937 287.297 609.288 125.785 609.288C-35.7262 609.288 2.99845 529.165 46.6134 507.947C163.789 450.943 1275.37 609.288 1848.58 802.469" stroke-width="17" stroke="black"/>
+            </svg> -->
+           <!-- <svg class="services-vector" width="1513" height="446" viewBox="0 0 1513 446" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M1508.85 3.50098C889.153 137.489 36.529 563.253 4.25904 398.973C-28.0109 234.692 975.669 502.814 1458.03 429.12" stroke-width="7" stroke-linecap="round" stroke="url(#paint0_linear_2286_46)"/>
+            <defs>
+            <linearGradient id="paint0_linear_2286_46" x1="756.172" y1="442.245" x2="756.172" y2="3.50098" gradientUnits="userSpaceOnUse">
+            <stop offset="0.947015" stop-color="#EF244C"/>
+            </linearGradient>
+            </defs>
+            </svg> -->
+            <!-- <svg class="services-vector" width="2498" height="809" viewBox="0 0 2498 809" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M2493.54 3.50098C1468.48 248.213 58.1349 1025.82 4.75624 725.781C-48.6224 425.743 1611.59 915.434 2409.47 780.842" stroke-width="7" stroke-linecap="round" stroke="url(#paint0_linear_2286_46)"/>
+            <defs>
+            <linearGradient id="paint0_linear_2286_46" x1="1248.52" y1="3.50098" x2="1248.52" y2="804.813" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#11A366"/>
+            <stop offset="0.408654" stop-color="#0D9D8D"/>
+            <stop offset="0.918269" stop-color="#0896B3"/>
+            </linearGradient>
+            </defs>
+            </svg> -->
+            <!-- <svg class="services-vector" width="3743" height="1728" viewBox="0 0 3743 1728" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M3731.03 11.0016C2223.32 269.098 -50.9856 1603.1 12.2924 922.118C75.5703 241.136 2115.86 1790.25 3264.1 1713.43" stroke-width="22" stroke-linecap="round" stroke="url(#paint0_linear_2422_162)"/>
+            <defs>
+            <linearGradient id="paint0_linear_2422_162" x1="2034.52" y1="-335.401" x2="1671.27" y2="1443.63" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#11A366"/>
+            <stop offset="0.408654" stop-color="#0D9D8D"/>
+            <stop offset="0.918269" stop-color="#0896B3"/>
+            </linearGradient>
+            </defs>
+            </svg> -->
+            <svg class="services-vector" width="799" height="1517" viewBox="0 0 799 1517" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12.0032 1504.53C1674.61 913.788 166.741 1024.66 12.0032 12.0015" stroke-width="24" stroke-linecap="round" stroke="url(#paint0_linear_2473_549)"/>
+            <defs>
+            <linearGradient id="paint0_linear_2473_549" x1="399.273" y1="12.0015" x2="399.273" y2="1504.53" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#11A366"/>
+            <stop offset="0.408654" stop-color="#0D9D8D"/>
+            <stop offset="0.918269" stop-color="#0896B3"/>
+            </linearGradient>
+            </defs>
+            </svg>
+
+
+
+
+
+
+
+            <div class="services-title">services
+                <!-- brush circle (Media/service circle.svg), revealed by drawing the mask stroke with DrawSVG in Main.js -->
+                <svg class="services-circle" viewBox="0 0 1648 504" fill="none" aria-hidden="true">
+                    <defs>
+                        <mask id="services-circle-mask" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1848" height="704">
+                            <path class="brush-reveal" d="M880 112C500 115 120 170 40 260C-20 340 120 450 600 470C1100 485 1560 420 1625 300C1680 180 1350 30 740 3" stroke="white" stroke-width="90" stroke-linecap="round" stroke-linejoin="round"/>
+                        </mask>
+                    </defs>
+                    <image href="Media/service circle.webp" width="1648" height="504" mask="url(#services-circle-mask)"/>
+                </svg>
+            </div>
+            
+            <ul class="list-1"> 
+                                
+                <li class="font-1">
+                    <img class="swipeimage" src="Media/web/framing.webp" alt="Framing">
+                    <div class="text">
+                        Framing&nbsp;
+                    </div>
+                </li>
+                <li class="font-1">
+                    <img class="swipeimage" src="Media/web/roofs.webp" alt="Roofs">
+                    <div class="text">
+                        <span class="joe">|</span>&nbsp;Roofs&nbsp;
+                    </div>
+                </li>
+                <li class="font-1">
+                    <img class="swipeimage" src="Media/web/metal fabrication.webp" alt="Metal Fabrication">
+                    <div class="text">
+                        <span class="joe">|</span>&nbsp;Metal Fabrication&nbsp;<span class="joe">|</span>
+                    </div>
+                </li>
+                <li class="font-1">
+                    <img class="swipeimage" src="Media/web/granite and marble.webp" alt="Granite &amp; Marble">
+                    <div class="text">
+                        &nbsp;Granite & Marble
+                    </div>
+                </li>
+                <br><br>
+                <li class="font-1">
+                    <img class="swipeimage" src="Media/web/trim and fine carpentry.webp" alt="Trim &amp; fine carpentry">
+                    <div class="text">
+                        &nbsp;Trim & fine carpentry&nbsp;
+                    </div>
+                </li>
+                <li class="font-1">
+                    <img class="swipeimage" src="Media/web/glasswork and glazing.webp" alt="Glasswork &amp; Glazing">
+                    <div class="text">
+                        <span class="joe">|</span>&nbsp;Glasswork & Glazing&nbsp;<span class="joe">|</span>
+                    </div>
+                </li>
+                <li class="font-1">
+                    <img class="swipeimage" src="Media/web/custom furniture.webp" alt="Custom furniture">
+                    <div class="text">
+                        &nbsp;Custom furniture&nbsp;<span class="joe">|</span>
+                    </div>
+                </li>
+                <li class="font-1">
+                    <img class="swipeimage" src="Media/web/foundations and concrete.webp" alt="Foundations &amp; concrete">
+                    <div class="text">
+                        &nbsp;Foundations & concrete    
+                    </div>
+                </li>
+                <br><br>
+                <li class="font-1"> 
+                    <img class="swipeimage" src="Media/web/deck.webp" alt="Deck">
+                    <div class="text">
+                        &nbsp;Deck&nbsp;<span class="joe">|</span>
+                    </div>
+                </li>
+                <li class="font-1">
+                    <img class="swipeimage" src="Media/web/patio.webp" alt="Patios">
+                    <div class="text">
+                        &nbsp;Patios&nbsp;<span class="joe">|</span>
+                    </div>
+                </li>
+                <li class="font-1">         
+                    <img class="swipeimage" src="Media/web/bathrooms.webp" alt="Bathrooms">
+                    <div class="text">
+                        &nbsp;Bathrooms&nbsp;<span class="joe">|</span>
+                    </div>                        
+                </li>
+                <li class="font-1">
+                    <img class="swipeimage" src="Media/web/renovations.webp" alt="Renovations">
+                    <div class="text">
+                        &nbsp;Renovations&nbsp;<span class="joe">|</span>
+                    </div>
+                </li>
+                <li class="font-1">
+                    <img class="swipeimage" src="Media/web/greenhouses.webp" alt="Greenhouses">
+                    <div class="text">
+                        &nbsp;Greenhouses&nbsp;<span class="joe">|</span>
+                    </div>
+                </li>
+                <li class="font-1">
+                    <img class="swipeimage" src="Media/web/landscaping.webp" alt="Landscaping">
+                    <div class="text">
+                        &nbsp;Landscaping&nbsp;
+                    </div>
+                </li>
+                <br><br>
+                <li class="font-1">
+                    <img class="swipeimage" src="Media/web/plumbing.webp" alt="Plumbing">
+                    <div class="text">
+                        &nbsp;Plumbing&nbsp;<span class="joe">|</span>
+                    </div>    
+                </li>
+                <li class="font-1">
+                    <img class="swipeimage" src="Media/web/electrical.webp" alt="Electrical" style="object-position: 50% 30%;">
+                    <div class="text">
+                        &nbsp;Electrical&nbsp;<span class="joe">|</span>
+                    </div>
+                </li>
+                <li class="font-1">
+                    <img class="swipeimage" src="Media/web/gasworks.webp" alt="Gasworks">
+                    <div class="text">
+                        &nbsp;Gasworks&nbsp;<span class="joe">|</span>
+                    </div>
+                </li>
+                <li class="font-1">
+                    <img class="swipeimage" src="Media/web/masonry.webp" alt="Masonry">
+                    <div class="text">
+                        &nbsp;Masonry&nbsp;<span class="joe">|</span>
+                    </div>
+                </li>
+                <li class="font-1">
+                    <img class="swipeimage" src="Media/web/millwork.webp" alt="Millwork">
+                    <div class="text">
+                        &nbsp;Millwork&nbsp;
+                    </div>
+                </li>
+            </ul>
+            <p class="services-text">Need something done that isn't listed? Feel free to get in touch.</p>
+            </section>
+
+                
+
+            <section class="process" id="process">
+                    <div class="process-title">process
+                        <!-- brush underline (Media/process underline.svg), revealed by drawing the mask stroke with DrawSVG in Main.js -->
+                        <svg class="process-underline" viewBox="0 0 962 68" fill="none" aria-hidden="true">
+                            <defs>
+                                <mask id="process-underline-mask" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1162" height="268">
+                                    <path class="brush-reveal" d="M10 48C200 15 500 0 955 62" stroke="white" stroke-width="80" stroke-linecap="round"/>
+                                </mask>
+                            </defs>
+                            <image href="Media/process underline.webp" width="962" height="68" mask="url(#process-underline-mask)"/>
+                        </svg>
+                    </div>
+
+                    <div class="process-steps">
+                        <!-- hand-drawn line down the middle of the steps -->
+                        <img class="process-center" src="Media/process center.webp" alt="" aria-hidden="true">
+
+                        <div class="step-1">
+                            <div class="step1text">
+                                <svg id ="step1svg" width="243" height="97" viewBox="0 0 243 97" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path id="s" d="M57.0735 18.8368C57.0735 18.8368 70.6186 16.4399 70.8379 9.23857C70.8397 9.17979 70.835 9.11744 70.8249 9.05951C69.2929 0.296358 53.9005 2.03319 49.8148 2.34618C40.8171 3.03546 35.0053 7.64305 32.7063 12.2405C30.2328 17.5998 33.3247 22.9592 39.5817 26.6614C47.1355 30.3797 52.7791 32.5409 57.0735 35.533C61.1803 38.2024 63.1634 42.4266 63.2132 48.519C61.9768 58.4132 53.6683 63.4645 46.1045 66.4522C36.0655 70.4177 18.505 71.9903 8.79556 64.3909C-0.913898 56.7916 0.799206 45.1988 7.55883 37.5942C10.9365 33.7944 15.0829 30.8521 20.7511 30.3797" stroke-width="4" stroke-linecap="round" stroke="#EF244C"/>
+                                <path id="tep" d="M104.373 11.7178C103.348 15.5371 85.5788 40.1223 81.7221 48.1162C77.0553 57.7891 81.9007 60.0147 86.2527 58.604C90.5385 57.2148 97.5643 53.5067 104.072 46.1903C104.264 45.9746 104.539 45.8482 104.828 45.8491C107.852 45.8588 110.906 45.9197 115.104 44.1844C120.17 42.0904 125.142 34.7918 122.329 30.3668C122.296 30.3148 122.257 30.2652 122.213 30.2222C120.162 28.2214 116.571 30.0369 113.882 31.7847C110.009 34.9104 108.213 37.1514 106.174 41.772C104.136 46.3926 100.09 55.956 105.178 58.604C110.266 61.252 120.379 57.7581 127.91 49.3721C133.95 43.002 138.694 27.4621 139.201 26.9942C139.261 26.9395 139.238 27.1076 139.218 27.1859C138.913 28.4146 136.185 39.34 134.004 45.8482C126.655 65.8781 119.866 79.5421 108.479 91.457C105.104 94.3894 102.105 95.6737 100.158 94.5178C96.5322 92.3651 101.695 84.2622 101.695 84.2622C109.757 72.9947 118.972 65.0496 128.352 56.4188C128.388 56.385 128.423 56.3482 128.454 56.3093C135.924 47.0198 142.394 39.0909 151.187 32.9458C154.271 31.1864 159.317 27.7416 162.167 30.1332C165.519 32.9458 162.334 39.2983 161.082 41.7227C158.824 45.8482 154.315 51.7698 151.187 54.4821C147.383 57.7797 142.531 61.5056 136.29 61.5056C132.405 61.0326 132.463 59.8637 133.093 58.2233C133.27 57.7617 133.77 57.5104 134.249 57.6359C138.312 58.7023 142.964 60.4239 148.69 59.4837C152.789 58.8108 155.127 58.1485 158.824 56.2581C164.322 53.4465 167.488 50.3934 170.719 45.8482" stroke-width="4" stroke-linecap="round" stroke="#EF244C"/>
+                                <path id="t" d="M85.8169 29.4521H105.901" stroke-width="4" stroke-linecap="round" stroke="#EF244C"/>
+                                <path id="dash"d="M177.022 37.249H199.942" stroke-width="4" stroke-linecap="round" stroke="#EF244C"/>
+                                <path id="one" d="M240.406 9.60449L209.69 57.5703" stroke-width="4" stroke-linecap="round" stroke="#EF244C"/>
+                                </svg>
+                                <p class="process-stepl"><span class="joe">Rough design</span>; simple hand sketches and dinner table discussions.</p>
+                            </div>
+                            <div class="step1img"> 
+                             <img  src="Media/Rough design.svg" alt="star">
+                            </div>
+                        </div>
+                        <div class="step-2">
+                            <div class="step2img">
+                                <img src="Media/Budget.svg" alt="star">
+                            </div>
+                            <div class="step2text">
+                                <svg id="step2svg" width="262" height="97" viewBox="0 0 262 97" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path id="s2" d="M57.0735 18.8368C57.0735 18.8368 70.6186 16.4399 70.8379 9.23857C70.8397 9.17979 70.835 9.11744 70.8249 9.05951C69.2929 0.296358 53.9005 2.03319 49.8148 2.34618C40.8171 3.03546 35.0053 7.64305 32.7063 12.2405C30.2328 17.5998 33.3247 22.9592 39.5817 26.6614C47.1355 30.3797 52.7791 32.5409 57.0735 35.533C61.1803 38.2024 63.1634 42.4266 63.2132 48.519C61.9768 58.4132 53.6683 63.4645 46.1045 66.4522C36.0655 70.4177 18.505 71.9903 8.79556 64.3909C-0.913898 56.7916 0.799206 45.1988 7.55883 37.5942C10.9365 33.7944 15.0829 30.8521 20.7511 30.3797" stroke-width="4" stroke-linecap="round" stroke="#EF244C"/>
+                                <path id="tep2" d="M104.373 11.7178C103.348 15.5371 85.5788 40.1223 81.7221 48.1162C77.0553 57.7891 81.9007 60.0147 86.2527 58.604C90.5385 57.2148 97.5643 53.5067 104.072 46.1903C104.264 45.9746 104.539 45.8482 104.828 45.8491C107.852 45.8588 110.906 45.9197 115.104 44.1844C120.17 42.0904 125.142 34.7918 122.329 30.3668C122.296 30.3148 122.257 30.2652 122.213 30.2222C120.162 28.2214 116.571 30.0369 113.882 31.7847C110.009 34.9104 108.213 37.1514 106.174 41.772C104.136 46.3926 100.09 55.956 105.178 58.604C110.266 61.252 120.379 57.7581 127.91 49.3721C133.95 43.002 138.694 27.4621 139.201 26.9942C139.261 26.9395 139.238 27.1076 139.218 27.1859C138.913 28.4146 136.185 39.34 134.004 45.8482C126.655 65.8781 119.866 79.5421 108.479 91.457C105.104 94.3894 102.105 95.6737 100.158 94.5178C96.5322 92.3651 101.695 84.2622 101.695 84.2622C109.757 72.9947 118.972 65.0496 128.352 56.4188C128.388 56.385 128.423 56.3482 128.454 56.3093C135.924 47.0198 142.394 39.0909 151.187 32.9458C154.271 31.1864 159.317 27.7416 162.167 30.1332C165.519 32.9458 162.334 39.2983 161.082 41.7227C158.824 45.8482 154.315 51.7698 151.187 54.4821C147.383 57.7797 142.531 61.5056 136.29 61.5056C132.405 61.0326 132.463 59.8637 133.093 58.2233C133.27 57.7617 133.77 57.5104 134.249 57.6359C138.312 58.7023 142.964 60.4239 148.69 59.4837C152.789 58.8108 155.127 58.1485 158.824 56.2581C164.322 53.4465 167.488 50.3934 170.719 45.8482" stroke-width="4" stroke-linecap="round" stroke="#EF244C"/>
+                                <path id="t2" d="M85.8169 29.4521H105.901" stroke-width="4" stroke-linecap="round" stroke="#EF244C"/>
+                                <path id="dash2" d="M177.022 37.249H199.942" stroke-width="4" stroke-linecap="round" stroke="#EF244C"/>
+                                <path id="two" d="M226.036 19.161C230.613 13.7252 250.57 1.21623 258.678 12.4111C261.537 16.3595 257.821 22.4633 253.353 26.498C245.081 34.8297 232.446 41.4009 222.606 46.8477C213.811 50.8685 212.817 52.3584 208.839 54.3472C205.364 56.0846 206.461 52.6853 217.263 54.3472C226.589 55.782 238.4 60.0179 247.634 53.2029" stroke-width="4" stroke-linecap="round" stroke="#EF244C"/>
+                                </svg>
+
+                                <p class="process-stepr"><span class="joe">Design & Budget</span>; Concept drawings and accurate cost estimating.</p>
+                            </div>
+                        </div>
+                        <div class="step-1 step-3">
+                            <!-- arc at the right edge beside step 3, drawn in on scroll (Main.js) -->
+                            <svg class="step3-stroke" viewBox="0 0 177 471" fill="none" aria-hidden="true">
+                                <path d="M164.293 12.002C-43.808 143.969 -33.6567 316.54 164.293 458.657" stroke-width="24" stroke-linecap="round" stroke="url(#step3-stroke-gradient)"/>
+                                <defs>
+                                    <linearGradient id="step3-stroke-gradient" x1="88.1465" y1="12.002" x2="88.1465" y2="458.657" gradientUnits="userSpaceOnUse">
+                                        <stop stop-color="#11A366"/>
+                                        <stop offset="0.408654" stop-color="#0D9D8D"/>
+                                        <stop offset="0.918269" stop-color="#0896B3"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                            <div class="step1text">
+                                <svg id="step3svg" width="270" height="97" viewBox="0 0 270 97" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path id="s3" d="M57.0735 18.8368C57.0735 18.8368 70.6186 16.4399 70.8379 9.23857C70.8397 9.17979 70.835 9.11744 70.8249 9.05951C69.2929 0.296358 53.9005 2.03319 49.8148 2.34618C40.8171 3.03546 35.0053 7.64305 32.7063 12.2405C30.2328 17.5998 33.3247 22.9592 39.5817 26.6614C47.1355 30.3797 52.7791 32.5409 57.0735 35.533C61.1803 38.2024 63.1634 42.4266 63.2132 48.519C61.9768 58.4132 53.6683 63.4645 46.1045 66.4522C36.0655 70.4177 18.505 71.9903 8.79556 64.3909C-0.913898 56.7916 0.799206 45.1988 7.55883 37.5942C10.9365 33.7944 15.0829 30.8521 20.7511 30.3797" stroke-width="4" stroke-linecap="round" stroke="#EF244C"/>
+                                <path id="tep3" d="M104.373 11.7178C103.348 15.5371 85.5788 40.1223 81.7221 48.1162C77.0553 57.7891 81.9007 60.0147 86.2527 58.604C90.5385 57.2148 97.5643 53.5067 104.072 46.1903C104.264 45.9746 104.539 45.8482 104.828 45.8491C107.852 45.8588 110.906 45.9197 115.104 44.1844C120.17 42.0904 125.142 34.7918 122.329 30.3668C122.296 30.3148 122.257 30.2652 122.213 30.2222C120.162 28.2214 116.571 30.0369 113.882 31.7847C110.009 34.9104 108.213 37.1514 106.174 41.772C104.136 46.3926 100.09 55.956 105.178 58.604C110.266 61.252 120.379 57.7581 127.91 49.3721C133.95 43.002 138.694 27.4621 139.201 26.9942C139.261 26.9395 139.238 27.1076 139.218 27.1859C138.913 28.4146 136.185 39.34 134.004 45.8482C126.655 65.8781 119.866 79.5421 108.479 91.457C105.104 94.3894 102.105 95.6737 100.158 94.5178C96.5322 92.3651 101.695 84.2622 101.695 84.2622C109.757 72.9947 118.972 65.0496 128.352 56.4188C128.388 56.385 128.423 56.3482 128.454 56.3093C135.924 47.0198 142.394 39.0909 151.187 32.9458C154.271 31.1864 159.317 27.7416 162.167 30.1332C165.519 32.9458 162.334 39.2983 161.082 41.7227C158.824 45.8482 154.315 51.7698 151.187 54.4821C147.383 57.7797 142.531 61.5056 136.29 61.5056C132.405 61.0326 132.463 59.8637 133.093 58.2233C133.27 57.7617 133.77 57.5104 134.249 57.6359C138.312 58.7023 142.964 60.4239 148.69 59.4837C152.789 58.8108 155.127 58.1485 158.824 56.2581C164.322 53.4465 167.488 50.3934 170.719 45.8482" stroke-width="4" stroke-linecap="round" stroke="#EF244C"/>
+                                <path id="t3" d="M85.8169 29.4521H105.901" stroke-width="4" stroke-linecap="round" stroke="#EF244C"/>
+                                <path id="dash3" d="M177.022 37.249H199.942" stroke-width="4" stroke-linecap="round" stroke="#EF244C"/>
+                                <path id="three" d="M240.43 10.2502C243.444 6.90746 259.512 1.78125 266.016 6.0621C274.203 11.4501 248.469 28.0706 239.452 26.3253C227.077 22.9937 254.958 21.0152 261.36 27.5029C267.761 33.9905 259.467 42.7721 251.376 47.5315C237.434 55.9977 194.391 59.0034 214.887 37.2195" stroke-width="4" stroke-linecap="round" stroke="#EF244C"/>
+                                </svg>
+                         
+                                <p class="process-stepl"><span class="joe">Contract</span>; Dates, fees & particulars are formally penned down.</p>
+                            </div>
+                            <div class="step1img"> 
+                             <img  src="Media/Contract.svg" alt="contract by Naba A'la Lail from thenounproject.com/browse/icons/term/contract/">
+                            </div>
+                        </div>
+                        <div class="step-2">
+                            <div class="step4img">
+                                <img src="Media/Operation.svg" alt="star">
+                            </div>
+                            <div class="step2text">
+                                <svg id="step4svg" width="262" height="97" viewBox="0 0 262 97" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path id="s4" d="M57.0735 18.8368C57.0735 18.8368 70.6186 16.4399 70.8379 9.23857C70.8397 9.17979 70.835 9.11744 70.8249 9.05951C69.2929 0.296358 53.9005 2.03319 49.8148 2.34618C40.8171 3.03546 35.0053 7.64305 32.7063 12.2405C30.2328 17.5998 33.3247 22.9592 39.5817 26.6614C47.1355 30.3797 52.7791 32.5409 57.0735 35.533C61.1803 38.2024 63.1634 42.4266 63.2132 48.519C61.9768 58.4132 53.6683 63.4645 46.1045 66.4522C36.0655 70.4177 18.505 71.9903 8.79556 64.3909C-0.913898 56.7916 0.799206 45.1988 7.55883 37.5942C10.9365 33.7944 15.0829 30.8521 20.7511 30.3797" stroke-width="4" stroke-linecap="round" stroke="#EF244C"/>
+                                <path id="tep4" d="M104.373 11.7178C103.348 15.5371 85.5788 40.1223 81.7221 48.1162C77.0553 57.7891 81.9007 60.0147 86.2527 58.604C90.5385 57.2148 97.5643 53.5067 104.072 46.1903C104.264 45.9746 104.539 45.8482 104.828 45.8491C107.852 45.8588 110.906 45.9197 115.104 44.1844C120.17 42.0904 125.142 34.7918 122.329 30.3668C122.296 30.3148 122.257 30.2652 122.213 30.2222C120.162 28.2214 116.571 30.0369 113.882 31.7847C110.009 34.9104 108.213 37.1514 106.174 41.772C104.136 46.3926 100.09 55.956 105.178 58.604C110.266 61.252 120.379 57.7581 127.91 49.3721C133.95 43.002 138.694 27.4621 139.201 26.9942C139.261 26.9395 139.238 27.1076 139.218 27.1859C138.913 28.4146 136.185 39.34 134.004 45.8482C126.655 65.8781 119.866 79.5421 108.479 91.457C105.104 94.3894 102.105 95.6737 100.158 94.5178C96.5322 92.3651 101.695 84.2622 101.695 84.2622C109.757 72.9947 118.972 65.0496 128.352 56.4188C128.388 56.385 128.423 56.3482 128.454 56.3093C135.924 47.0198 142.394 39.0909 151.187 32.9458C154.271 31.1864 159.317 27.7416 162.167 30.1332C165.519 32.9458 162.334 39.2983 161.082 41.7227C158.824 45.8482 154.315 51.7698 151.187 54.4821C147.383 57.7797 142.531 61.5056 136.29 61.5056C132.405 61.0326 132.463 59.8637 133.093 58.2233C133.27 57.7617 133.77 57.5104 134.249 57.6359C138.312 58.7023 142.964 60.4239 148.69 59.4837C152.789 58.8108 155.127 58.1485 158.824 56.2581C164.322 53.4465 167.488 50.3934 170.719 45.8482" stroke-width="4" stroke-linecap="round" stroke="#EF244C"/>
+                                <path id="t4" d="M85.8169 29.4521H105.901" stroke-width="4" stroke-linecap="round" stroke="#EF244C"/>
+                                <path id="dash4" d="M177.022 37.249H199.942" stroke-width="4" stroke-linecap="round" stroke="#EF244C"/>
+                                <path id="four" d="M227.604 57.8545C240.378 38.4907 247.463 27.0881 258.885 10.3442C263.103 2.43735 252.181 15.9746 231.186 27.8139C207.537 41.1499 211.301 39.0232 211.301 39.0232C214.675 35.6485 225.003 39.8074 233.964 42.158C239.474 43.6031 247.407 46.036 256.87 42.158" stroke-width="4" stroke-linecap="round" stroke="#EF244C"/>
+                                </svg>
+
+
+                                <p class="process-stepr"><span class="joe">Operation</span>; The work is completed according to what was agreed upon in the contract.</p>
+                            </div>
+                        </div>
+                    </div>
+
+            </section>
+
+            <section class="where" id="operations">
+                <!-- background curve (from Media/Services Vector.svg), drawn on scroll in Main.js -->
+                <!-- <svg class="section-vector where-vector" viewBox="0 0 1852 811" fill="none" aria-hidden="true">
+                    <path d="M1775.74 7.57617C1053.69 374.937 287.297 609.288 125.785 609.288C-35.7262 609.288 2.99845 529.165 46.6134 507.947C163.789 450.943 1275.37 609.288 1848.58 802.469" stroke-width="17" stroke="black"/>
+                </svg> -->
+                
+                <svg class="section-vector where-vector" width="1822" height="635" viewBox="0 0 1822 635" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M1741.75 395.245C1741.75 395.245 427.181 -360.508 53.7923 227.4C-350.699 864.281 1817.76 556.761 1817.76 556.761" stroke-width="7" stroke-linecap="round" stroke="url(#paint0_linear_2283_44)"/>
+                <defs>
+                <linearGradient id="paint0_linear_2283_44" x1="910.631" y1="3.5" x2="910.631" y2="630.982" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#11A366"/>
+                <stop offset="0.408654" stop-color="#0D9D8D"/>
+                <stop offset="0.918269" stop-color="#0896B3"/>
+                </linearGradient>
+                </defs>
+                </svg>
+
+                
+
+
+
+                
+                <div class="where-title">operations
+                    <!-- brush arrow (Media/arrow.svg) pointing down at the map, revealed by drawing the mask strokes with DrawSVG in Main.js -->
+                    <svg class="where-arrow" viewBox="0 0 356 444" fill="none" aria-hidden="true">
+                        <defs>
+                            <!-- stem and head are separate files, each under its own mask, so one's reveal stroke never uncovers the other -->
+                            <mask id="where-arrow-stem-mask" maskUnits="userSpaceOnUse" x="-50" y="-50" width="456" height="544">
+                                <path class="brush-reveal" d="M8 10C60 18 110 50 145 105C175 150 200 200 207 250C212 290 205 330 200 350" stroke="white" stroke-width="55" stroke-linecap="round" stroke-linejoin="round"/>
+                            </mask>
+                            <mask id="where-arrow-head-mask" maskUnits="userSpaceOnUse" x="-50" y="-50" width="456" height="544">
+                                <path class="brush-reveal" d="M120 262L196 434Q245 320 346 266" stroke="white" stroke-width="70" stroke-linecap="round" stroke-linejoin="round"/>
+                            </mask>
+                        </defs>
+                        <image href="Media/arrow stem.webp" width="356" height="444" mask="url(#where-arrow-stem-mask)"/>
+                        <image href="Media/arrow head.webp" width="356" height="444" mask="url(#where-arrow-head-mask)"/>
+                    </svg>
+                    <svg class="where-cover where-cover-title" viewBox="0 0 1506 224" preserveAspectRatio="none" fill="none" aria-hidden="true"><defs><mask id="where-cover-title-mask" maskUnits="userSpaceOnUse" x="-200" y="-200" width="1906" height="624"><path d="M1482 148 L1462 148 L1450 136 L1426 88 L1392 84 L1276 138 L1214 184 L1184 192 L1168 178 L1166 116 L1156 98 L1106 106 L1046 138 L1010 140 L938 92 L896 88 L736 156 L690 160 L682 154 L688 76 L674 64 L630 76 L516 166 L478 176 L468 166 L468 138 L484 40 L462 18 L404 38 L308 104 L276 114 L264 102 L266 36 L252 24 L234 30 L140 120 L100 120 L16 88 L2 94" stroke="white" stroke-width="99" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><image href="Media/Vector%20464.webp" width="1506" height="224" preserveAspectRatio="none" mask="url(#where-cover-title-mask)"/></svg></div>
+                <div class="where-column">
+                    <p class="where-text">
+                        We tend to do most of our work in the <span class="joe">Markham and Unionville</span> area.<br><br><span class="joe">However</span>, we will come to you if you are willing to pay for the extra travel costs. On many occasions, we have done work in Muskoka, and <span class="joe">sometimes</span>, even out of province. We have even gone international for special customers.
+                        <svg class="where-cover where-cover-col1" viewBox="0 0 1140 1445" preserveAspectRatio="none" fill="none" aria-hidden="true"><defs><mask id="where-cover-col1-mask" maskUnits="userSpaceOnUse" x="-200" y="-200" width="1540" height="1845"><path d="M30 80 L74 24 L98 24 L10 236 L10 254 L30 260 L134 206 L318 86 L356 70 L372 76 L354 124 L266 260 L240 328 L164 442 L154 496 L196 488 L224 472 L614 206 L672 196 L728 154 L672 196 L656 250 L260 710 L246 766 L122 874 L246 766 L304 754 L666 490 L778 426 L838 418 L816 486 L434 908 L290 1090 L274 1116 L262 1176 L210 1224 L262 1176 L312 1168 L368 1134 L816 830 L886 814 L1010 704 L886 814 L872 870 L642 1150 L604 1212 L600 1246 L610 1254 L654 1248 L882 1132 L940 1124 L946 1134 L934 1178 L850 1298 L846 1340 L882 1350 L1020 1312 L1064 1312 L1084 1318 L1110 1344 L1124 1396" stroke="white" stroke-width="123" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><image href="Media/Vector%20465.webp" width="1140" height="1445" preserveAspectRatio="none" mask="url(#where-cover-col1-mask)"/></svg>
+                    </p>
+                    <div class="where-side">
+                        <p class="where-text1"> The following is a map of where we <span class="joe">generally</span> work.
+                            <svg class="where-cover where-cover-col2" viewBox="0 0 1028 153" preserveAspectRatio="none" fill="none" aria-hidden="true"><defs><mask id="where-cover-col2-mask" maskUnits="userSpaceOnUse" x="-200" y="-200" width="1428" height="553"><path d="M32 2 L14 20 L8 42 L8 86 L18 98 L56 84 L122 30 L152 24 L164 38 L180 100 L218 118 L316 104 L526 32 L552 32 L566 42 L588 96 L616 126 L660 122 L722 98 L834 28 L862 22 L884 28 L946 78 L1026 76" stroke="white" stroke-width="89" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><image href="Media/Vector%20466.webp" width="1028" height="153" preserveAspectRatio="none" mask="url(#where-cover-col2-mask)"/></svg>
+                        </p>
+                        
+                        <!-- the map's box: holds the image and its cover -->
+                        <div class="where-map">
+                            <!-- cross behind the map -->
+                            <img class="random-cross map-cross" src="Media/cross3.webp" alt="" aria-hidden="true">
+                            <img class="where-image" src="Media/map.jpg" alt="Map">
+                            <svg class="where-cover where-cover-map" viewBox="0 0 1078 1200" preserveAspectRatio="none" fill="none" aria-hidden="true"><defs><mask id="where-cover-map-mask" maskUnits="userSpaceOnUse" x="-200" y="-200" width="1478" height="1600"><path d="M42 72 L12 118 L20 128 L40 126 L306 20 L344 18 L342 38 L314 80 L148 264 L124 308 L50 390 L42 432 L84 428 L144 406 L726 134 L776 124 L796 134 L792 166 L718 260 L350 672 L328 734 L200 842 L328 734 L388 724 L658 528 L764 468 L884 414 L930 410 L938 426 L926 462 L488 958 L418 1056 L404 1108 L412 1120 L432 1120 L488 1106 L908 912 L988 880 L1028 876 L1020 928 L944 1028 L896 1120 L902 1168 L930 1184" stroke="white" stroke-width="108" stroke-linecap="round" stroke-linejoin="round"/></mask></defs><image href="Media/Vector%20467.webp" width="1078" height="1200" preserveAspectRatio="none" mask="url(#where-cover-map-mask)"/></svg>
+                        </div>
+                    </div>
+                </div>
+                
+
+            
+            </section>
+
+            <section class="past-projects" id="portfolio">
+
+                <div class="past-projects-title">portfolio
+                    <!-- brush star (Media/imp.svg) by the P, its rays drawn out from the centre with DrawSVG in Main.js -->
+                    <svg class="portfolio-imp" viewBox="0 0 276 221" fill="none" aria-hidden="true">
+                        <defs>
+                            <mask id="portfolio-imp-mask" maskUnits="userSpaceOnUse" x="-50" y="-50" width="376" height="321">
+                                <path class="brush-reveal" d="M156 103L44 7" stroke="white" stroke-width="40" stroke-linecap="round"/>
+                                <path class="brush-reveal" d="M156 103L85 21" stroke="white" stroke-width="40" stroke-linecap="round"/>
+                                <path class="brush-reveal" d="M156 103L143 5" stroke="white" stroke-width="40" stroke-linecap="round"/>
+                                <path class="brush-reveal" d="M156 103L163 30" stroke="white" stroke-width="40" stroke-linecap="round"/>
+                                <path class="brush-reveal" d="M156 103L241 23" stroke="white" stroke-width="40" stroke-linecap="round"/>
+                                <path class="brush-reveal" d="M156 103L225 55" stroke="white" stroke-width="40" stroke-linecap="round"/>
+                                <path class="brush-reveal" d="M156 103L271 87" stroke="white" stroke-width="40" stroke-linecap="round"/>
+                                <path class="brush-reveal" d="M156 103L230 177" stroke="white" stroke-width="40" stroke-linecap="round"/>
+                                <path class="brush-reveal" d="M156 103L156 216" stroke="white" stroke-width="40" stroke-linecap="round"/>
+                                <path class="brush-reveal" d="M156 103L69 172" stroke="white" stroke-width="40" stroke-linecap="round"/>
+                                <path class="brush-reveal" d="M156 103L2 147" stroke="white" stroke-width="40" stroke-linecap="round"/>
+                                <path class="brush-reveal" d="M156 103L37 122" stroke="white" stroke-width="40" stroke-linecap="round"/>
+                            </mask>
+                        </defs>
+                        <image href="Media/imp.webp" width="276" height="221" mask="url(#portfolio-imp-mask)"/>
+                    </svg>
+                </div>
+                <p class="past-projects-text">Being new to the web, bear with us as we build our online portoflio.</p>
+                    
+                <div class="caterpillar-wrapper">
+                    <!-- hand-drawn brackets at the strip's four corners (outside .caterpillar, so the
+                         Flip code, which works on every img inside .caterpillar, never sees them) -->
+                    <div class="caterpillar-frame">
+                        <!-- a cross behind each image slot, mixed between the three drawings. A separate
+                             layer, because the images themselves are created and removed as it cycles -->
+                        <div class="caterpillar-crosses" aria-hidden="true">
+                            <span><img class="random-cross" src="Media/cross2.webp" alt=""></span>
+                            <span><img class="random-cross" src="Media/cross1.webp" alt=""></span>
+                            <span><img class="random-cross" src="Media/cross3.webp" alt=""></span>
+                            <span><img class="random-cross" src="Media/cross1.webp" alt=""></span>
+                        </div>
+                        <div class="caterpillar">
+                            <img src="Media/ex.webp" alt="Project 1">
+                            <img src="Media/ex.webp" alt="Project 2">
+                            <img src="Media/ex.webp" alt="Project 3">
+                            <img src="Media/ex.webp" alt="Project 4">
+                        </div>
+                        <img class="frame-corner frame-corner-tl" src="Media/caterpillar corner1.webp" alt="" aria-hidden="true">
+                        <img class="frame-corner frame-corner-tr" src="Media/caterpillar corner2.webp" alt="" aria-hidden="true">
+                        <img class="frame-corner frame-corner-br" src="Media/caterpillar corner3.webp" alt="" aria-hidden="true">
+                        <img class="frame-corner frame-corner-bl" src="Media/caterpillar corner4.webp" alt="" aria-hidden="true">
+                    </div>
+                    <div class="caterpillar-buttons">
+                        <button id="caterpillar-prev">Previous</button>
+                        <button id="caterpillar-next">Next</button>
+                    </div>
+                </div>
+            </section>
+                
+            <footer>
+                    
+                
+                <section class="contact-us" id="contact">
+                    <!-- background curve (from Media/Services Vector.svg), drawn on scroll in Main.js -->
+                    <!-- <svg class="section-vector contact-vector" viewBox="0 0 1852 811" fill="none" aria-hidden="true">
+                        <path d="M1775.74 7.57617C1053.69 374.937 287.297 609.288 125.785 609.288C-35.7262 609.288 2.99845 529.165 46.6134 507.947C163.789 450.943 1275.37 609.288 1848.58 802.469" stroke-width="17" stroke="black"/>
+                    </svg> -->
+                    <svg class="section-vector contact-vector" width="1132" height="584" viewBox="0 0 1132 584" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M3.50098 494.646C421.532 348.968 177.673 188.176 364.528 86.1149C669.648 -80.5434 1061.25 25.9434 1124.59 219.125C1187.92 412.307 437.367 323.633 421.532 580.153" stroke-width="7" stroke-linecap="round" stroke="url(#paint0_linear_2283_45)"/>
+                    <defs>
+                    <linearGradient id="paint0_linear_2283_45" x1="565.94" y1="3.5" x2="565.94" y2="580.153" gradientUnits="userSpaceOnUse">
+                    <stop offset="0.163462" stop-color="#0896B3"/>
+                    <stop offset="0.504808" stop-color="#0D9D8D"/>
+                    <stop offset="0.918269" stop-color="#11A366"/>
+                    </linearGradient>
+                    </defs>
+                    </svg>
+
+
+                        <div class="contact-title">contact<svg class="contact-crown contact-crown-left" viewBox="0 0 131 121" fill="none" aria-hidden="true">
+                            <defs>
+                                <mask id="contact-crown-left-mask" maskUnits="userSpaceOnUse" x="-40" y="-40" width="211" height="201">
+                                    <path class="brush-reveal" d="M130 89L62 -1" stroke="white" stroke-width="34" stroke-linecap="round"/>
+                                    <path class="brush-reveal" d="M82 116L-1 82" stroke="white" stroke-width="44" stroke-linecap="round"/>
+                                </mask>
+                            </defs>
+                            <image href="Media/contact crown left.webp" width="131" height="121" mask="url(#contact-crown-left-mask)"/>
+                        </svg><svg class="contact-crown contact-crown-right" viewBox="0 0 157 166" fill="none" aria-hidden="true">
+                            <defs>
+                                <mask id="contact-crown-right-mask" maskUnits="userSpaceOnUse" x="-40" y="-40" width="237" height="246">
+                                    <path class="brush-reveal" d="M8 74L52 4" stroke="white" stroke-width="52" stroke-linecap="round"/>
+                                    <path class="brush-reveal" d="M33 103L148 54" stroke="white" stroke-width="46" stroke-linecap="round"/>
+                                    <path class="brush-reveal" d="M52 161L158 136" stroke="white" stroke-width="40" stroke-linecap="round"/>
+                                </mask>
+                            </defs>
+                            <image href="Media/contact crown right.webp" width="157" height="166" mask="url(#contact-crown-right-mask)"/>
+                        </svg></div>
+                        <p class="contact-text">
+                            You can get a hold of us in numerous ways:
+                            <br>
+                            Phone: +1 (647) 706-2801
+                            <br>
+                            Email: info@mckenzieconstruction.org
+                            <br>
+                            Send us a letter at post office box 64585, 4721 hwy 7 east, Unionville, Ontario
+                        </p>
+                    
+
+                </section>
+
+                <!-- credits for the process step icons (Noun Project, CC BY 3.0); hover a name for the full credit -->
+                <p class="icon-credits">
+                    Icons:
+                    <a href="https://thenounproject.com/browse/icons/term/blueprint/" target="_blank" rel="noopener" title="Blueprint by Smashicons from Noun Project (CC BY 3.0)">Blueprint</a>,
+                    <a href="https://thenounproject.com/browse/icons/term/website-budget/" target="_blank" rel="noopener" title="website budget by Nhor from Noun Project (CC BY 3.0)">Budget</a>,
+                    <a href="https://thenounproject.com/browse/icons/term/contract/" target="_blank" rel="noopener" title="contract by Naba A'la Lail from Noun Project (CC BY 3.0)">Contract</a>,
+                    <a href="https://thenounproject.com/browse/icons/term/construction-tools/" target="_blank" rel="noopener" title="construction tools by IconsHome from Noun Project (CC BY 3.0)">Operation</a>
+                </p>
+            </footer>
+
+
+        </div>  
+    </div>
+
+    <!-- portfolio image modal (outside ScrollSmoother so position:fixed works) -->
+    <div class="caterpillar-modal">
+        <div class="overlay"></div>
+        <div class="content"></div>
+    </div>
+</body>
+
+<script src="Js/gsap.min.js"></script>
+<script src="Js/ScrollTrigger.min.js"></script>
+<script src="Js/SplitText.min.js"></script>
+<script src="Js/ScrollSmoother.min.js"></script>
+<script src="Js/ScrollToPlugin.min.js"></script>
+<script src="Js/DrawSVGPlugin.min.js"></script>
+<script src="Js/Flip.min.js"></script>
+<script src="Js/CustomEase.min.js"></script>
+<script src="Js/Main.js"></script>
+</body>
+</html>

@@ -1,0 +1,1402 @@
+
+/* the browser's own scrollbar is hidden: its scroller's length is set by the page length and
+   can't be shortened, so Main.js draws a shorter one (.scroll-thumb) that follows the page */
+html { scrollbar-width: none; }
+::-webkit-scrollbar { display: none; }
+
+.scroll-thumb {
+    position: fixed;
+    top: .5em;
+    right: 0;
+    width: .5em;
+    height: clamp(3rem, 10vh, 7rem); /* the scroller's length: change this to resize it */
+    border-radius: 100vw;
+    /* same gradient as the services vector line */
+    background: linear-gradient(to bottom, #11A366 0%, #0D9D8D 41%, #0896B3 92%);
+    z-index: 100;
+    cursor: grab;
+    touch-action: none;
+    will-change: transform;
+    transition: opacity 0.4s;
+}
+.scroll-thumb.is-dragging { cursor: grabbing; }
+/* phones and tablets show their own scroll indicator */
+@media (hover: none) { .scroll-thumb { display: none; } }
+
+/* default zoom: the site is designed to look like Safari zoomed out twice (75%).
+   Browsers can't be told to zoom a page, so the same thing is done here: rem sizes follow this
+   75% root font size (12px), and every px size in this file is 75% of the design size (media
+   query widths too, so layouts switch at the same screen widths a 75% zoom would). vw/vh sizes
+   are left alone, as they are under browser zoom, EXCEPT in font sizes: Safari's zoom shrinks text
+   sized with vw/vh/svh too, so every vw/vh/svh inside a font-size is 75% of the design value
+   (e.g. 15vw -> 11.25vw). Keep new px values, and vw/vh in new font sizes, at 75% of the design. */
+html {
+    font-size: 12px; /* 75% of the usual 16px (written in px so Chrome's minimum font size can't round it) */
+}
+
+:root {
+    --text-color: #000000; 
+    --text-color1: #0c6f03; 
+   
+}
+
+body{
+    /* margin:0;
+    padding:0;
+    box-sizing: border-box; */
+    /* background-color: #a87655; fallback: the gradient's top colour */
+    /* page background: light at the top to dark at the bottom (from grabient.com, 32 steps) */
+    /* background: linear-gradient(to bottom,
+        #a87655 0.0%,
+        #a67c5a 3.2%,
+        #a48463 6.5%,
+        #a18c6f 9.7%,
+        #9e937a 12.9%,
+        #9c9882 16.1%,
+        #989b87 19.4%,
+        #929e8a 22.6%,
+        #8aa08f 25.8%,
+        #80a196 29.0%,
+        #76a19c 32.3%,
+        #6e9fa0 35.5%,
+        #649ca1 38.7%,
+        #5998a0 41.9%,
+        #4c939e 45.2%,
+        #3f8d9c 48.4%,
+        #348698 51.6%,
+        #297e93 54.8%,
+        #1f758d 58.1%,
+        #156b86 61.3%,
+        #0b617e 64.5%,
+        #045876 67.7%,
+        #014e6d 71.0%,
+        #004463 74.2%,
+        #003a5a 77.4%,
+        #013050 80.6%,
+        #002746 83.9%,
+        #001e3c 87.1%,
+        #001531 90.3%,
+        #000c27 93.5%,
+        #00061f 96.8%,
+        #000319 100.0%); */
+    background-color: #fff7f9;
+   
+}
+
+
+/* preloader: a full-screen cover with the percentage over a progress bar, in the middle of
+   the screen. Main.js fills the bar and fades everything out once the page has loaded. */
+.preloader {
+    position: fixed;
+    inset: 0;
+    z-index: 2000; /* above the nav, menu and image modal */
+    display: grid;
+    place-items: center;
+    background: #fff7f9;
+}
+.preloader-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1rem;
+    width: min(28rem, 100vw - 4rem);
+}
+.preloader-count {
+    font-family: 'playfair display';
+    font-size: clamp(3rem, 7.5vw, 6rem);
+    font-weight: 500;
+    line-height: 1;
+    color: #000000;
+    /* full-height digits like the capital titles, all the same width so the number doesn't jiggle */
+    font-variant-numeric: lining-nums tabular-nums;
+}
+.preloader-bar {
+    width: 100%;
+    height: 4.5px;
+    border-radius: 100vw;
+    overflow: hidden;
+}
+.preloader-bar-fill {
+    height: 100%;
+    /* same colours as the scrollbar, running left to right */
+    background: linear-gradient(to right, #11A366 0%, #0D9D8D 41%, #0896B3 92%);
+    border-radius: inherit;
+    transform: scaleX(0);
+    transform-origin: left center;
+}
+
+/* the preloader's background, left in the opening section between the photos and the heading */
+.hero-cover {
+    position: absolute;
+    inset: 0;
+    background: #fff7f9;
+}
+
+/* while loading: no nav, and no scroller showing over the preloader */
+.is-preloading .site-nav {
+    opacity: 0;
+}
+html.is-preloading .scroll-thumb {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* nav */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+nav {
+    position: fixed;
+    display: flex;
+    justify-content:space-between;
+    align-items: center;
+    padding: 1rem; 
+    width: 100%;
+    z-index: 100;
+    color: var(--text-color);
+    
+
+}
+
+/* transparent bar; white text in "difference" mode inverts whatever is behind it,
+   so it reads near-black on the light page and turns light over dark content */
+.site-nav {
+    color: #fff;
+    mix-blend-mode: difference;
+}
+
+/* menu open: the page stays visible around the card now (no full-screen overlay), so the nav
+   keeps its inverting colours to stay readable on whatever is behind it */
+
+.nav-logo a {
+    
+    text-decoration: none;
+    font-family: "Jost"; 
+    font-size: 1.25rem;
+    font-weight:700;
+    
+    text-transform: uppercase;
+    color: inherit;
+   padding: 1rem;
+}
+
+.nav-toggler {
+    text-transform:uppercase;
+    font-family: "Jost";
+    font-size: 1.25rem;
+    font-weight: 700; 
+    padding: 1rem;
+    color: inherit; 
+    background: none;
+    border: none;
+    cursor: pointer;
+    display :block;
+}
+
+
+.menu {
+    /* menu word size, shared with the card's width (.menu-bg) */
+    --menu-fs: min(calc((100svh - 7rem) / 5.75), calc((100vw - 4rem) / 4.6));
+    position: fixed;
+    /* exactly one screen */
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100svh;
+    display: flex;
+    flex-direction: column; 
+    align-items: flex-start; 
+    justify-content: space-between;
+    padding: 5rem 2rem 2rem;
+    color: var(--text-color);
+    z-index: 10; 
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.menu.is-menu-open {
+    pointer-events: auto;
+}
+
+/* the card the menu words sit on: full height on the left, just wide enough for the widest
+   word ("Operations", ~4.6em at the menu font size). Slides in from the left (Main.js). */
+.menu-bg,
+.menu-trail {
+    position: absolute;
+    inset: 0.75rem auto 0.75rem 0.75rem;
+    width: min(calc(var(--menu-fs) * 4.6 + 2.5rem), calc(100vw - 1.5rem));
+    background: #002C45;
+    /* border: 0.75px solid #EF244C; */
+    border-radius: 18px;
+    z-index: -1;
+    transform: translateX(-110%); /* parked off-screen until GSAP slides it in */
+    @media (width < 525px) { border-radius: 12px; }
+}
+
+/* the trail: same size and spot as the card, sitting under it (earlier in the HTML), each in
+   its own colour. They arrive a moment before the card, so their edges show ahead of it while
+   it slides in, then they end up hidden underneath it. Colours run from the back of the trail
+   (first) to just behind the card (last). */
+.menu-trail { border: none; }
+.menu-trail:nth-child(1) { background: #11A366; }
+.menu-trail:nth-child(2) { background: #2ECEFF; }
+.menu-trail:nth-child(3) { background: #ffc8d2; }
+
+/* wind gif behind the hovered row: one strip per row, added inside the card by Main.js (so it
+   moves with the card and the blended words sit on top of it). The gif's own background is
+   the card's colour, so only the strokes show. */
+.menu-bg { overflow: hidden; }
+.menu-wind1 {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    /* the strokes only use the middle 55% of the gif's height: fit just that part to the row */
+    background: no-repeat 0 54.4% / 100% 181.5%;
+    opacity: 0;
+    transition: opacity 0.25s;
+    pointer-events: none;
+    @media (prefers-reduced-motion: reduce) { display: none; }
+}
+.menu-wind1.is-blowing { opacity: 1; }
+
+.menu-item {
+    text-decoration: none;
+    /* each row reaches the card's right edge, so the whole bar can be hovered and clicked */
+    width: calc(min(calc(var(--menu-fs) * 4.6 + 2.5rem), calc(100vw - 1.5rem)) - 1.25rem);
+    /* biggest size that fits both ways:
+       height: 5 rows of 1.15 line-height in the screen minus the 7rem of padding
+       width: the widest item ("Operations") is ~4.5em wide, in the screen minus 4rem of padding */
+    font-size: min(calc((75svh - 7rem) / 5.75), calc((75vw - 4rem) / 4.6));
+    letter-spacing: -1%; 
+    line-height: 1.15; 
+    display: inline-flex; 
+    align-items: center; 
+    white-space: nowrap;
+    color: #FFD3BA;
+    cursor: pointer;
+}
+
+
+
+.item-index {
+    align-self: flex-start; 
+    margin-top: 0.25rem; 
+    margin-right: 0.25rem; 
+    font-family: "Jost"; 
+    font-size: 0.65rem; 
+    font-weight: 500;
+}
+
+/* .item-divider {
+    width: 1rem;
+    height: 100%;
+    margin: 0 1rem;
+    background: var(--text-color);
+    transform: rotate(20deg) scaleY(0); 
+    transform-origin: center center;
+    will-change: transform;
+} */
+
+.item-body { 
+    width: 0;
+    display: inline-block; 
+    white-space: nowrap;
+    overflow: hidden;
+    font-size: inherit;
+}
+
+
+
+
+
+/* title */
+
+.wrapper{
+    min-inline-size: 20rem;
+    margin-inline: auto;
+    
+}
+
+
+/* hero: 5 photos side by side behind the heading, separated by thin lines.
+   Panel widths and photo sizes are animated with GSAP in Main.js. */
+.about-us {
+    position: relative;
+    overflow: hidden;
+    background-color: #000000; /* only seen while the photos load */
+}
+
+.landing-panels {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+}
+
+/* every panel covers the whole section; Main.js cuts each down to its slice with clip-path,
+   so changing the widths never re-lays out the page (that's what made the photos jitter) */
+.landing-panel {
+    position: absolute;
+    inset: 0;
+    cursor: pointer;
+}
+
+/* the dividing lines, moved into place with transforms by Main.js */
+.landing-divider {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1.5px;
+    height: 100%;
+    background: #f1f0ea;
+    pointer-events: none;
+    will-change: transform;
+}
+
+/* each photo is as wide as it needs to be to show in full at the section's height;
+   Main.js centres it in its panel with a transform (smooth sub-pixel movement) */
+.landing-img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: auto;
+    max-width: none;
+    object-fit: cover;
+    transform-origin: 50% 50%;
+    will-change: transform;
+    -webkit-user-drag: none;
+    user-select: none;
+}
+
+.wrap-about{
+    /* positioned after the photo stage in the markup, so the heading paints on top of it */
+    position: relative;
+    pointer-events: none; /* let drags on the photos pass through the heading */
+    display: flex;
+    margin-inline: auto;
+    text-align: center;
+    align-items: center;
+    justify-content: center;
+    margin-block-end: 0px;
+    padding-inline: 5rem;
+    min-height: 100vh;
+  
+    
+   
+}
+
+.about-text{
+   display: fixed;
+    padding-block-end: 0rem;
+    max-inline-size: 80vw;
+    min-inline-size: 40vw;
+    font-family:'playfair display';
+    font-size:calc(45px + 42*(75vw - 225px)/584);
+    font-weight:950;
+    line-height: 1;
+    /* light text on the dark opening section */
+    color:#fe244c;
+    /* margin-block-start: 10rem; */
+    padding-inline: 5rem;
+    font-optical-sizing: none;
+   
+    @media(width < 787.5px){
+        font-size:4rem;
+        padding-inline: 1rem;
+    }
+   
+}
+
+
+/* services section */
+
+/* services fills at least one screen, so jumping to it from the menu shows only that section */
+.services {
+    position: relative;
+    /* no isolation or z-index here: the background curve (z-index -1) has to drop behind the
+       next section's title too, while the hover photos (z-index 1) still rise above it */
+    /* min-height: 90svh; */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    --card-top: 5rem;
+}
+
+/* translucent cards behind the services, operations and contact content.
+   --card-x is the gap between the screen edge and the card. Each section's side padding is
+   that gap plus some breathing room, so the text always lays out inside the card and the
+   card grows taller as the text wraps onto more lines. --card-top / --card-bottom set where
+   the card starts and ends inside each section. */
+.services,
+.where,
+.contact-us {
+    --card-x: 9rem;
+    --card-pad: 2rem;
+    --card-bottom: 0rem;
+    padding-inline: calc(var(--card-x) + var(--card-pad));
+    @media (width < 825px) { --card-x: 2rem; }
+    @media (width < 525px) { --card-x: 0.75rem; --card-pad: 1rem; }
+}
+
+/* equal space inside the top and bottom of every card: the section pads --card-gap inside
+   the card at both ends, the first and last elements drop their own outer margins, and
+   text-box trims the font's built-in line spacing above the capitals and below the last
+   baseline, so the gap you see is exactly --card-gap. (Browsers without text-box support
+   just show slightly more space; nothing breaks.) */
+.services,
+.where,
+.contact-us {
+    --card-gap: 5rem;
+    padding-block: calc(var(--card-top) + var(--card-gap)) calc(var(--card-bottom) + var(--card-gap));
+    @media (width < 525px) { --card-gap: 2rem; }
+}
+:is(.services, .where, .contact-us) > :is(.services-title, .where-title, .contact-title) {
+    display: block;
+    margin-block-start: 0;
+    text-box: trim-start cap alphabetic; /* top only, so the space under the title stays as before */
+}
+:is(.services, .where, .contact-us) > :is(.services-text, .where-column, .contact-text) {
+    margin-block-end: 0;
+    padding-block-end: 0;
+}
+:is(.services, .where, .contact-us) :is(.services-text, .where-text, .contact-text) {
+    display: block;
+    text-box: trim-end cap alphabetic; /* bottom only */
+}
+
+/* the card itself: a plain semi-transparent fill (no backdrop-filter blur), so it costs
+   nothing extra to scroll. It comes after the curve in paint order, so the page gradient
+   and the curve both show through it. */
+/* .services::after,
+.where::after,
+.contact-us::after {
+    content: "";
+    position: absolute;
+    inset: var(--card-top) var(--card-x) var(--card-bottom);
+    z-index: -1;
+    border-radius: 18px;
+    background: #ffc8d2;
+    border: 0.75px solid rgb(255, 140, 66); #fe244c
+    pointer-events: none;
+    @media (width < 525px) {
+        border-radius: 12px;
+    }
+} */
+
+/* background curve: full width, centred vertically behind the services content */
+.services-vector {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 100%;
+    height: auto;
+    scale: 0.4;
+    transform: translateY(-90%) translateX(-80%); 
+    z-index: -1;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.services-title{
+    font-family: 'playfair display';
+    font-size: clamp(3rem, 11.25vw, 9.5rem); /* shrinks on narrow screens so the word fits the card */
+    font-weight:500;
+    color:#000000;
+    text-align: center;
+    
+    text-transform: uppercase;
+  margin-block-start: 7rem;
+    /* margin-block-end: 1rem; */
+}
+
+
+
+
+
+.list-1{
+   
+    padding-block-start: 2rem;
+    padding-inline: 0; /* the side spacing now comes from .services, so the list stays inside the card */
+    text-align: center;
+}
+
+
+
+.font-1{
+    font-family: 'Jost';
+    font-weight: 500;
+    font-size:calc(30px + 35*(21vw - 225px)/584);
+    font-variant: small-caps;
+    display: inline-block;
+    max-width: 100%; /* a long item wraps instead of poking out of the card */
+    color:#000000;
+   /* position:relative; */
+   
+}
+
+.joe{
+    color: #fe244c;
+}
+
+.font-1 img.swipeimage {
+  position: absolute;
+  top: 0;
+  left: 0;
+  /* every preview is the same box: fixed width + aspect ratio, and object-fit: cover crops
+     each photo to fill it (portrait shots lose some top/bottom). The height is capped too,
+     so the box shrinks on short screens instead of overflowing. */
+  width: min(30vw, 34rem, calc(45vh * 4 / 3));
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  z-index: 1; /* above the Process title + underline */
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  /* stops the photos leaving 0.75px lines behind: their edges land between whole pixels, and the
+     browser can miss that last row when it clears them. The clear padding keeps the photo away
+     from that row, and will-change keeps each photo on its own layer instead of it being
+     painted into the page when the movement ends. */
+  padding: 1.5px;
+  will-change: transform, opacity;
+}
+
+
+
+
+.services-text{
+    font-family: 'Alegreya Sans';
+    color:#000000;
+    display: flex;
+    justify-content: center;
+    text-align: center; 
+    margin-inline: auto;
+    margin-block-start: 2rem;
+    /* margin-block-end: 7rem; */
+    font-weight:525;
+    font-size: 1rem;
+    padding-inline: 4rem;
+    
+    
+    @media(width > 525px){
+        max-inline-size: 50vw;
+    }
+}
+
+
+/* images slide in from the sides; clip so they never cause a sideways scrollbar */
+.process {
+    overflow-x: clip;
+}
+
+/* step 3's arc: at the right edge of the page, level with the step 3 row and running slightly
+   off the edge (.process clips it). Sized in vw so it keeps its spot as the page scales. */
+.step-3 {
+    position: relative;
+}
+.step3-stroke {
+    position: absolute;
+    right: -1.3vw;
+    top: 50%;
+    translate: 0 calc(-50% + 1.3vw);
+    width: 6.4vw;
+    height: auto;
+    aspect-ratio: 177 / 471;
+    overflow: visible;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.process-title{
+
+      font-family: 'playfair display';
+    /* font-size:8rem; */
+    font-size: clamp(3rem, 11.25vw, 9.5rem);
+    font-weight:500;
+    /* font-style: italic; */
+    color:#000000; /* sits on the light teal part of the gradient */
+    text-align: center;
+    display: flex;
+    justify-content: center;
+    text-transform: uppercase;
+    /* margin-block-start: 7rem; */
+    padding-block-start: 7rem;
+    margin-block-end: 5rem;
+    @media(width < 675px){
+        font-size:6rem;
+
+}
+}
+
+.step-1{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-block-start: -2.625rem;
+    /* max-width:85%; */
+    @media(width < 675px){
+        flex-direction: column;
+        max-width:100%;
+        
+    }
+}
+
+.process-stepl{
+    font-family: 'Anton SC';
+    padding-inline-start: 1rem;
+    /* padding-block-end: 150px; */
+    font-weight: 100;
+    font-size: calc(30px + 35*(18.75vw - 225px)/584);
+    color:#000000;
+    margin-block-start: -1.875rem;
+    /* margin-block-end: 3.75px; */
+    text-align:end;
+    
+    @media(width < 675px){
+       /* font-size: calc(22.5px + 35*(55vw - 225px)/684); */
+       text-align: center;
+       margin-block-start: -1rem;
+       padding-inline-start: 0;
+    }
+}
+
+
+
+.step1text{
+    max-width:35%;
+}
+
+.step1img{
+    display: flex;
+    padding-inline-start: 2rem;
+    justify-content: center; 
+    /* scale: calc(30px + 35*(15vw - 225px)/584); */
+    width: 50%;
+    @media(width < 675px){
+        padding-inline-start: 0;
+        padding-block-start: 1rem;
+        justify-content: center; 
+        width: 100%;
+    }
+}
+
+
+#step1svg{
+    display: flex;
+    /* margin-right: auto; */
+    /* max-width: 50%; */
+    /* flex-shrink:0; */
+    /* min-width:22.5px; */
+    /* scale: calc(45px + 35*(55vw - 225px)/584); */
+    margin-block-start: 0.938rem;
+    /* padding-inline-start: 2rem; */
+}
+
+.step-2{
+   display:flex;
+   padding-block-start: 7.375rem;
+   padding-block-end: 5.625rem;
+   justify-content: center;
+   align-items: center;
+    @media(width < 675px){
+        flex-direction: column;
+        padding-block-start: 5.625rem;
+        /* justify-content: center; */
+        align-items: center;
+        text-align: center;
+    }
+}
+
+.step2img{
+    display: flex;
+    /* padding-inline-end: 0rem; */
+    width: 50%;
+    justify-content: center;
+    @media(width < 675px){
+        /* padding-inline-start: 0; */
+        padding-block-start: 1.25rem;
+        /* justify-content: center;  */
+        width: 100%;
+        order: 2;
+    }
+}
+
+.step4img{
+    display: flex;
+    /* padding-inline-end: 0rem; */
+    width: 50%;
+    justify-content: center;
+    padding-block-end: 3rem;
+    @media(width < 675px){
+        /* padding-inline-start: 0; */
+        padding-block-start: 1.25rem;
+        /* justify-content: center;  */
+        width: 100%;
+        order: 2;
+    }
+}
+
+.step2text{
+    max-width: 35%;
+    align-items: center;
+    justify-content: center;
+    @media(width < 675px){
+       order: 1;
+    }
+    /* padding-inline-start: 15rem; */
+}
+
+
+#step2svg{
+    display: flex;
+    /* scale:fixed; */
+   /* margin-right: auto; */
+    /* width: 50%; */
+    /* scale: calc(30px + 35*(55vw - 225px)/584); */
+    margin-block-start: 0.938rem;
+    /* scale:1; */
+}
+
+.process-stepr{
+    font-family: 'Anton SC';
+    padding-inline-end: 1.25rem;
+    font-weight: 100;
+    font-size: calc(30px + 35*(18.75vw - 225px)/584);
+    color:#000000;
+    margin-block-start: -1.875rem;
+    /* margin-block-end: 3.75px; */
+    text-align:start;
+    /* max-width:35%; */
+    @media(width < 675px){
+       /* font-size: calc(22.5px + 35*(55vw - 225px)/684); */
+       padding-inline-end: 0;
+       text-align: center;
+       margin-block-start: -1rem;
+    }
+}
+
+#step3svg{
+    display: flex;
+    /* margin-right: auto; */
+    /* width: 50%; */
+    /* flex-shrink:0; */
+    /* min-width:22.5px; */
+    /* scale: calc(45px + 35*(55vw - 225px)/584); */
+    scale: 1;
+    margin-block-start: 0.938rem;
+    
+    /* padding-inline-start: 2rem; */
+}
+
+#step4svg{
+    display: flex;
+   /* margin-right: auto; */
+    /* width: 50%; */
+    /* scale: calc(30px + 35*(55vw - 225px)/584); */
+    margin-block-start: 0.938rem;
+    
+}
+
+
+
+/* step drawings: keep natural proportions, never stretch; JS offsets them to the text's start */
+.step1text svg,
+.step2text svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    /* the pen strokes are 4 wide, so their round edges poke past the drawing's box (the top
+       of the S reaches y≈0); without this the SVG crops them flat */
+    overflow: visible;
+}
+
+/* 75% default zoom (see the top of this file): these take their size from their own files /
+   width attributes rather than CSS, so they're scaled here */
+#step1svg { width: 182.25px; }  /* 243 x 0.75 */
+#step2svg { width: 196.5px; }   /* 262 x 0.75 */
+#step3svg { width: 202.5px; }   /* 270 x 0.75 */
+#step4svg { width: 196.5px; }   /* 262 x 0.75 */
+.step1img img,
+.step2img img,
+.step4img img {
+    zoom: 0.75;
+}
+
+/* operations + contact: curves are placed relative to their section, and z-index -1 drops
+   them behind all page content (no isolation, so they also stay under neighbouring sections) */
+.where,
+.contact-us {
+    position: relative;
+}
+
+/* where each card starts and ends: just above the title, and a little below the last line */
+/* flow-root keeps the title's top margin inside the section (instead of collapsing out
+   through the top), so the card can start just above the title */
+.where { display: flow-root; --card-top: 4.25rem; }
+.contact-us { --card-top: 0rem; --card-bottom: 1.5rem; }
+
+.section-vector {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 100%;
+    height: auto;
+    transform: translateY(-50%) translateX(5%); /* the curve is slightly wider than the screen, so shift it left to centre it */
+    z-index: -1;
+    overflow: visible;
+    pointer-events: none;
+}
+/* contact is short and last on the page: anchor its curve to the bottom so it
+   rises behind the section above instead of running past the end of the page */
+.contact-vector {
+    top: auto;
+    bottom: 0;
+    transform: translateY(7%) translateX(-5%); /* the curve is slightly wider than the screen, so shift it left to centre it */
+}
+
+.where-title{
+    font-family: 'playfair display';
+    font-size: clamp(3rem, 11.25vw, 9.5rem);
+    font-weight:500;
+    /* font-style: italic; */
+    
+    text-align: center;
+    display: flex;
+    justify-content: center;
+    text-transform: uppercase;
+  margin-block-start: 6.25rem;
+    margin-block-end: 0.625rem;
+}
+
+.where-column{
+   display:grid;
+    flex-direction:column;
+    grid-template-columns: 1fr 1fr;
+    margin-block-start: 1.875rem;
+}
+
+.where-text{
+    font-family: 'Anton SC';
+    /* padding-inline-start: 5rem; */
+    /* padding-block-end: 150px; */
+    font-weight: 100;
+    font-size: calc(30px + 35*(18.75vw - 225px)/584);
+    color:var(--text-light);
+    margin-block: auto;
+    text-align:end;
+    
+    /* @media(width < 675px){
+       font-size: calc(22.5px + 35*(22.5vw - 225px)/684);
+       text-align: center;
+       margin-block-start: -0.5rem;
+       padding-inline: 5rem;
+       
+    } */
+
+}
+.where-text1{
+    font-family: 'Anton SC';
+    padding-inline-start: 5rem;
+    /* padding-block-start: 1rem ; */
+    padding-block-end: 10rem;
+    font-weight: 100;
+    font-size: calc(30px + 35*(18.75vw - 225px)/584);
+    color:var(--text-light);
+    margin-block: auto;
+    text-align:start;
+    
+    /* @media(width < 675px){
+       font-size: calc(22.5px + 35*(26.25vw - 225px)/684);
+       text-align: center;
+       margin-block-start: -0.5rem;
+       padding-inline: 5rem;
+       
+    } */
+
+}
+
+
+
+.where-image{
+    display: block;
+    /* fixed size above 675px (the size it used to reach at 1275px) */
+    width: 352.5px;
+    max-width: 100%;
+    height: auto;
+    margin: auto;
+    border-radius: 7.5px;
+    cursor: pointer;
+    @media(width < 675px){
+        /* same size as at 675px, so there's no jump at the breakpoint */
+        width: 14rem;
+        max-width: 100%;
+        margin-block-start: 1.25rem;
+    }
+}
+
+/* two-column (newspaper) layout at every screen width: justified columns, the map fills the
+   space under the right-hand caption and lines up with the left column's text, top and
+   bottom. Its height is set to 0 so it never makes the row taller: the left column's text
+   decides the height, and the map stretches to fill what's left. These rules come after
+   the narrow-screen overrides above, so they win over them (the smaller font size stays). */
+    .where-column {
+        --where-gap: 3rem;
+        column-gap: var(--where-gap);
+        align-items: stretch;
+        @media (width < 675px) { --where-gap: 1.25rem; } /* narrower gutter so phone columns aren't too thin */
+    }
+
+    .where-text,
+    .where-text1 {
+        margin: 0;
+        padding: 0;
+        text-align: justify;
+        hyphens: auto;
+        /* text-box: trim-both cap alphabetic; first capitals and last baseline sit exactly on the edges */
+    }
+
+    .where-side {
+        display: flex;
+        flex-direction: column;
+        /* column rule in the middle of the 3rem gap; the text still starts at the column's edge */
+        /* border-inline-start: 0.75px solid currentColor; */
+        margin-inline-start: calc(var(--where-gap) / -2);
+        padding-inline-start: calc(var(--where-gap) / 2);
+    }
+
+    .where-map {
+        /* zero base height + grow: the map never adds height of its own, it only fills the
+           space left under the caption, so its bottom always ends level with the left column */
+        flex: 1 1 0;
+        min-height: 0;
+        margin: 1.25rem 0 0;
+    }
+
+    .where-image {
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        object-fit: cover; /* fills the frame edge to edge; trims the map's edges if the shapes differ */
+    }
+
+/* operations covers: a scribble over the title, each text column and the map. Each one is
+   stretched over its element, sits on top of it, and is erased on scroll (Main.js).
+   Clicks pass through, so the map can still be opened. */
+.where-title,
+.where-text,
+.where-text1,
+.where-map {
+    position: relative;
+}
+
+/* the title's box hugs the word, so its cover fits the word rather than the whole row */
+.where-title {
+    width: fit-content;
+    margin-inline: auto;
+}
+.where-cover-title{
+    transform: translateY(-15%);
+    scale:1.2;
+}
+.where-cover-col1{
+    scale:1.2;
+}
+.where-cover-col2{
+    scale:1.2;
+}
+.where-cover-map{
+    scale:1.2;
+}
+.where-cover {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+    overflow: visible; /* the scribbles' round ends can reach slightly past the element */
+    pointer-events: none;
+    /* own layer: while a scribble is erased only the scribble repaints, not the text under it.
+       The scribbles are pre-rendered images (Media/Vector 464-467.webp, made from the .svg
+       files) because redrawing the huge vector shapes every frame was what dropped frames.
+       The same goes for every brush drawing on the page (service circle, crosses, crowns...):
+       the page uses the .webp copies; the .svg files are kept as the editable originals. */
+    will-change: transform;
+}
+
+.past-projects-title{
+    font-family: 'playfair display';
+    font-size: clamp(3rem, 11.25vw, 9.5rem);
+    font-weight:500;
+    /* font-style: italic; */
+   
+    text-align: center;
+    display: flex;
+    justify-content: center;
+    text-transform: uppercase;
+  margin-block-start: 6.25rem;
+    margin-block-end: 0.625rem;
+    @media(width < 675px){
+        font-size:6rem;
+}}
+
+.past-projects-text{
+    font-family: 'Alegreya';
+    
+    display: flex;
+    justify-content: center;
+    text-align: center; 
+    margin-inline: auto;
+    margin-block-start: 0;
+    /* margin-block-end: 225px; */
+    font-weight:500;
+    padding-inline: 1.25rem;
+}
+
+/* portfolio: flip caterpillar */
+.caterpillar-wrapper {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding-block: 4rem;
+}
+
+.caterpillar {
+  display: flex;
+  gap: 3.75px;
+  padding: 3.75px;
+  border-radius: 7.5px;
+}
+
+.caterpillar img {
+  width: 20vw;
+  position: relative;
+  border-radius: 4.5px;
+  display: block;
+  @media (width < 675px) {
+    width: 70vw;
+  }
+}
+
+.caterpillar img.hide {
+  display: none;
+}
+
+.caterpillar img {
+  cursor: pointer;
+  will-change: transform; /* keeps its layer when a move ends, so it doesn't shift slightly */
+}
+
+img.placeholder {
+  visibility: hidden;
+}
+
+/* portfolio image modal */
+.caterpillar-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.caterpillar-modal .overlay {
+  position: absolute;
+  inset: 0;
+  background-color: black;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.caterpillar-modal .content {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.caterpillar-modal .content img {
+  display: block;
+  width: auto;
+  height: 85vh;
+  max-width: 90vw;
+  object-fit: contain;
+  border-radius: 7.5px;
+  cursor: pointer;
+  padding: 1.5px; /* clear edge, so no edge row of the photo can be left behind */
+  will-change: transform; /* stays one layer while it flies (Main.js) */
+}
+
+/* below 675px: only the first visible image shows */
+@media (width < 675px) {
+  .caterpillar img:not(.hide) ~ img:not(.hide) {
+    display: none;
+  }
+}
+
+.caterpillar-buttons {
+  margin-top: 15px;
+  display: flex;
+  gap: 15px;
+}
+
+.caterpillar-buttons button {
+  font-family: 'Jost', sans-serif;
+  font-size: 1rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.6rem 1.4rem;
+  color: #000000;
+  background: transparent;
+  border: 1.5px solid #000000;
+  border-radius: 749.25px;
+  cursor: pointer;
+  transition: background-color 0.25s, color 0.25s;
+}
+
+/* hover: the button fills dark and its text turns white. The border is the same black as
+   the fill, so there's no light seam between the fill and the edge of the pill. */
+.caterpillar-buttons button:hover {
+  background: #000000;
+  color: #ffffff;
+}
+
+.contact-title{
+  font-family: 'playfair display';
+    /* font-size: clamp(3rem, 15vw, 8rem); shrinks on narrow screens so the word fits the card */
+    font-size: clamp(3rem, 11.25vw, 9.5rem);
+    font-weight:500;
+    /* font-style: italic; */
+    color:var(--text-light);
+    text-align: center;
+    display: flex;
+    justify-content: center;
+    text-transform: uppercase;
+  margin-block-start: 0rem;
+    margin-block-end: 0.625rem;
+}
+
+.contact-text{
+    font-family: 'Alegreya';
+    color:var(--text-light);
+    display: flex;
+    justify-content: center;
+    text-align: center; 
+    margin-inline: auto;
+    margin-block-start: 0;
+    font-weight:400;
+    padding-block-end: 3.125rem;
+}
+
+
+/* ------------------------------------------------------------------
+   7rem between every section.
+   Each section's first and last content sits flush with the section's
+   edges (old title margins, card paddings and step paddings are zeroed
+   here), and every section after the landing gets the same 7rem on top,
+   so the space you see from one section's last line to the next
+   section's title is exactly --section-gap. Change it in one place.
+   ------------------------------------------------------------------ */
+:root { --section-gap: 10rem; }
+
+.services,
+.process,
+.where,
+.past-projects,
+.contact-us {
+    padding-block: var(--section-gap) 0;
+}
+
+/* contact is last on the page: same space below it, so the page doesn't end on its last line */
+.contact-us { padding-block: 5rem 2rem; } /* smaller gap above contact (from portfolio), small space at the page end */
+
+/* icon credits: small text in the bottom left corner of the page */
+.icon-credits {
+    padding: 0 1rem 1rem;
+    font-family: 'Jost';
+    font-size: 0.7rem;
+    color: #000000;
+    text-align: left;
+}
+.icon-credits a {
+    color: inherit;
+}
+
+/* titles start right at the top of their section (cap height trimmed, like the others) */
+.process-title,
+.past-projects-title {
+    display: block; /* text-box trimming needs a block; text-align already centres the word */
+    margin-block-start: 0;
+    padding-block-start: 0;
+    text-box: trim-start cap alphabetic;
+}
+
+/* last content in each section ends right at the bottom */
+.process-steps > :last-child { padding-block-end: 0; }
+.caterpillar-wrapper { padding-block-end: 0; }
+
+/* ------------------------------------------------------------------
+   hand-drawn decorations (placed to match the design mock-up)
+   ------------------------------------------------------------------ */
+
+/* process: the line runs the full height of the steps, centred between the text and
+   image columns. Hidden below 675px, where the steps stack into one column. */
+.process-steps {
+    position: relative;
+}
+.process-center {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    height: 100%;
+    width: auto;
+    translate: -45% 4% ;
+    
+    pointer-events: none;
+    @media (width < 675px) { display: none; }
+}
+
+/* portfolio: a bracket at each corner of the image strip, sitting just outside it.
+   --corner-scale sizes all four from their drawn sizes. */
+.caterpillar-frame {
+    position: relative;
+    --corner-scale: 0.5;
+    --corner-out: 0.9rem; /* how far each bracket sits outside the strip */
+    @media (width < 675px) { --corner-scale: 0.35; --corner-out: 0.5rem; }
+}
+.frame-corner {
+    position: absolute;
+    height: auto;
+    pointer-events: none;
+}
+.frame-corner-tl { width: calc(91.5px * var(--corner-scale)); top: calc(-1 * var(--corner-out)); left: calc(-1 * var(--corner-out)); }
+.frame-corner-tr { width: calc(114px * var(--corner-scale)); top: calc(-1 * var(--corner-out)); right: calc(-1 * var(--corner-out)); }
+.frame-corner-br { width: calc(88.5px * var(--corner-scale)); bottom: calc(-1 * var(--corner-out)); right: calc(-1 * var(--corner-out)); }
+.frame-corner-bl { width: calc(141px * var(--corner-scale)); bottom: calc(-1 * var(--corner-out)); left: calc(-1 * var(--corner-out)); }
+
+/* contact: the two crowns at the title's top corners. The title's box hugs the word and
+   the crowns are sized in em, so they scale with the title's font size. */
+.contact-title {
+    position: relative;
+    width: fit-content;
+    margin-inline: auto;
+}
+.contact-crown {
+    position: absolute;
+    height: auto;
+    overflow: visible; /* the brush is drawn in through a mask (Main.js), which reaches past the box */
+    pointer-events: none;
+    will-change: transform; /* own layer: the draw-in repaints only the crown (see .where-cover) */
+}
+.contact-crown-left  { width: 0.45em; right: 100%; bottom: 55%; translate: 0.25em -0.27em; }
+.contact-crown-right { width: 0.55em; left: 100%;  bottom: 20%; translate: -0.15em -0.57em; }
+
+/* crosses: a hand-drawn cross behind the map and behind each image slot of the portfolio
+   strip. Kept smaller than the image, so it's hidden until the image animates away */
+.where-map,
+.caterpillar-frame {
+    isolation: isolate; /* keeps the crosses' z-index -1 behind the images, inside this box */
+}
+.random-cross {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    /* fits inside 80% of the image's box either way, keeping its proportions */
+    width: auto;
+    height: auto;
+    max-width: 80%;
+    max-height: 80%;
+    translate: -50% -50%;
+    z-index: -1;
+    pointer-events: none;
+}
+
+/* the cross layer mirrors the strip's slots: same padding, gap and image width */
+.caterpillar-crosses {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: flex;
+    gap: 3.75px;
+    padding: 3.75px;
+    pointer-events: none;
+}
+.caterpillar-crosses span {
+    position: relative;
+    flex: none;
+    width: 20vw;
+    @media (width < 675px) { width: 70vw; }
+}
+/* below 675px the strip shows a single image, so only the first slot's cross */
+@media (width < 675px) {
+    .caterpillar-crosses span + span { display: none; }
+}
+
+/* ------------------------------------------------------------------
+   brush circle around SERVICES and brush underline under PROCESS.
+   The titles hug their word so the brushes size with it (em/% units).
+   ------------------------------------------------------------------ */
+.services-title,
+.process-title {
+    position: relative;
+    width: fit-content;
+    margin-inline: auto;
+}
+.services-circle,
+.process-underline {
+    position: absolute;
+    height: auto;
+    overflow: visible;
+    pointer-events: none;
+    will-change: transform; /* own layer: the draw-in repaints only the brush (see .where-cover) */
+}
+.services-circle {
+    z-index: 0;     /* behind the letters */
+    width: 120%;
+    left: -9%;
+    top: -0.58em;
+    transform: translateY(-0.12em);
+}
+.process-underline {
+    width: 74%;
+    left: 17.5%;
+    top: 0.63em;
+    transform: translateY(0.01em);
+}
+
+/* operations arrow + portfolio star: brush drawings placed like the mock-up, sized in em so
+   they scale with the clamp()ed title font */
+.past-projects-title {
+    position: relative;
+    width: fit-content;
+    margin-inline: auto;
+}
+.where-arrow,
+.portfolio-imp {
+    position: absolute;
+    height: auto;
+    overflow: visible;
+    pointer-events: none;
+    will-change: transform; /* own layer: the draw-in repaints only the brush (see .where-cover) */
+}
+.where-arrow {
+    z-index: 3;          /* above the title's cover scribble */
+    /* fallback spot until Main.js aims it at the map (aimArrow sets width/left/top/rotation) */
+    width: 1.15em;
+    left: calc(100% + 0.05em);
+    top: 0.3em;
+}
+.portfolio-imp {
+    z-index: -1;         /* behind the P */
+    width: 0.95em;
+    left: -0.72em;
+    top: -0.38em;
+}

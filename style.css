@@ -80,7 +80,7 @@ body{
         #00061f 96.8%,
         #000319 100.0%); */
     background-color: #fff7f9;
-   
+
 }
 
 
@@ -569,7 +569,7 @@ nav {
 
 
 .services-text{
-    font-family: 'Alegreya Sans';
+    font-family: 'Playfair Display';
     color:#000000;
     display: flex;
     justify-content: center;
@@ -1032,7 +1032,8 @@ nav {
     font-size: clamp(3rem, 11.25vw, 9.5rem);
     font-weight:500;
     /* font-style: italic; */
-   
+       /* font-family: 'Alegreya Sans'; */
+
     text-align: center;
     display: flex;
     justify-content: center;
@@ -1185,7 +1186,7 @@ img.placeholder {
 }
 
 .contact-text{
-    font-family: 'Alegreya';
+    font-family: 'Playfair Display';
     color:var(--text-light);
     display: flex;
     justify-content: center;
@@ -1399,4 +1400,73 @@ img.placeholder {
     width: 0.95em;
     left: -0.72em;
     top: -0.38em;
+}
+
+
+/* ------------------------------------------------------------------
+   Phones and touch screens. Everything mobile-specific added in one place;
+   the desktop layout is unaffected by this block.
+   ------------------------------------------------------------------ */
+
+/* iOS enlarges text on its own when the phone is turned sideways; keep the sizes set here */
+html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+}
+
+/* brush drawings near the edges (operations arrow and curve, portfolio star) reach past the
+   screen. On desktop ScrollSmoother's wrapper hides that; on touch screens it's off (native
+   scrolling), so without this the page becomes wider than the phone and drags sideways.
+   clip (not hidden) cuts the overflow without making a scroll box, so pins and the
+   smoother behave exactly as before. !important because ScrollSmoother writes
+   overflow: visible onto this element itself; clip only affects sideways, so its
+   vertical "visible" still holds. */
+#smooth-content {
+    overflow-x: clip !important;
+}
+
+@media (width < 675px) {
+    /* the two big titles: 6rem (72px) was wider than a phone for "PORTFOLIO" */
+    .process-title,
+    .past-projects-title {
+        font-size: min(6rem, 16vw);
+    }
+
+    /* readable body text: the 75% sizing made these 12px (and the credits 8px) on phones */
+    .services-text,
+    .past-projects-text,
+    .contact-text,
+    .caterpillar-buttons button {
+        font-size: 14px;
+    }
+    .icon-credits {
+        font-size: 10px;
+    }
+}
+
+/* finger-sized buttons: at least 44px, the usual minimum for a comfortable tap */
+@media (pointer: coarse) {
+    .caterpillar-buttons button {
+        min-height: 44px;
+        min-width: 44px;
+    }
+}
+
+/* ------------------------------------------------------------------
+   Page background: topographic contour lines ("site survey"), in the
+   teal of the curves (#0D9D8D), over a fine paper grain.
+   The pattern is painted on #smooth-content so it scrolls exactly with
+   the content. isolation: isolate keeps the curves (z-index -1) above
+   it on phones, where ScrollSmoother is off. It comes last so it
+   overrides the earlier page-colour rules.
+   Tiles: Media/survey-contours.svg, Media/paper-grain.svg
+   ------------------------------------------------------------------ */
+body { background-color: #fff7f9; }
+#smooth-content,
+.preloader,
+.hero-cover {
+    isolation: isolate;
+    background:
+        url("Media/survey-contours.svg") 50% 0 / 1400px 1400px,
+        #fff7f9 url("Media/paper-grain.svg") 0 0 / 320px 320px;
 }

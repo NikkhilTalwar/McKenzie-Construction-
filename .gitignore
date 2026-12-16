@@ -1,0 +1,11 @@
+# macOS folder settings
+.DS_Store
+
+# Claude Code's local settings (preview servers, commands)
+.claude/
+
+# editor settings
+.vscode/
+
+# media the site doesn't use (kept on this Mac only)
+unused/

@@ -170,6 +170,13 @@ smoother.effects(".img-container",{speed: "auto"});
     if (finished) return;
     finished = true;
     preloaderDone = true;
+    // the services hover photos (19, about 1.6MB) only appear on hover/tap further down the
+    // page, so index.html gives them data-src instead of src and the loading screen doesn't wait
+    // for them; they start downloading now
+    document.querySelectorAll("img.swipeimage[data-src]").forEach((img) => {
+      img.src = img.dataset.src;
+      img.removeAttribute("data-src");
+    });
     gsap.timeline()
       .to(preloader.querySelector(".preloader-inner"), { autoAlpha: 0, duration: 0.5, ease: "power1.out" })
       // the hero cover is the same colour and underneath, so dropping the full-screen layer
@@ -245,7 +252,10 @@ const items = [...menuItems].map((item) => {
     .words;
 
 
-  gsap. set ([indexWord, firstChar], { yPercent: 90 }); 
+  gsap. set (firstChar, { yPercent: 90 });
+  // the small numbers go fully below their mask: at 90% their tops showed as faint dashes
+  // down the left edge of the page while the menu was closed
+  gsap. set (indexWord, { yPercent: 100 });
   gsap. set (trailingChars, { xPercent: 115 }); 
   gsap. set (trailingCharBox, { width: 0 });
 
@@ -284,6 +294,7 @@ const onMenuClosed = () => {
   gsap.set(menu, { xPercent: 0 });
   smoother.paused(false);
   siteNav.classList.remove("menu-open");
+  watchScrollAttempts(false);
 };
 
 const setMenuOpen = (open) => {
@@ -293,6 +304,7 @@ const setMenuOpen = (open) => {
   if (isMenuOpen) {
     smoother.paused(true);
     siteNav.classList.add("menu-open");
+    watchScrollAttempts(true);
   }
   menu.classList.toggle("is-menu-open", isMenuOpen);
   if (isMenuOpen) {
@@ -345,8 +357,14 @@ const closeMenuOnScroll = (e) => {
   e.preventDefault();
   if (isMenuOpen) setMenuOpen(false);
 };
-window.addEventListener("wheel", closeMenuOnScroll, { passive: false });
-window.addEventListener("touchmove", closeMenuOnScroll, { passive: false });
+// These listeners have to be able to cancel the scroll (passive: false), which makes the
+// browser wait for this script before every scroll step (choppy scrolling, worst on phones).
+// So they're only attached while the menu is open or closing (setMenuOpen / onMenuClosed).
+function watchScrollAttempts(on) {
+  const method = on ? "addEventListener" : "removeEventListener";
+  window[method]("wheel", closeMenuOnScroll, { passive: false });
+  window[method]("touchmove", closeMenuOnScroll, { passive: false });
+}
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape" && isMenuOpen) setMenuOpen(false);
 });
@@ -422,8 +440,14 @@ items. forEach(
 );
 
 
+// the kind of pointer last pressed ("mouse", "touch" or "pen"); touch screens get their own
+// behaviour for the service photos (below) and the hero panels
+let lastPointerType = "mouse";
+document.addEventListener("pointerdown", (e) => { lastPointerType = e.pointerType; }, true);
+
 // services images animation
 gsap.set("img.swipeimage", { yPercent: -20, xPercent: -5 });
+const serviceFades = [];
 
 let firstEnter;
 
@@ -480,7 +504,25 @@ gsap.utils.toArray(".font-1").forEach((el) => {
   });
 
   el.addEventListener("mouseleave", () => fade.reverse());
+  // touch: tapping the same item again brings its photo back after a scroll hid it (the
+  // browser doesn't send a second mouseenter for an item it thinks the mouse is still on)
+  el.addEventListener("click", (e) => {
+    if (lastPointerType === "mouse") return;
+    firstEnter = true;
+    fade.play();
+    startFollow();
+    align(e);
+  });
+  serviceFades.push(fade);
 });
+
+// on a touch screen a tap shows the service's photo (the browser sends mouseenter for it), but
+// with no mouse to move off the item it would stay over the page while you scroll on; so on
+// touch it fades out as soon as the page moves
+window.addEventListener("scroll", () => {
+  if (lastPointerType === "mouse") return;
+  serviceFades.forEach((fade) => { if (fade.progress() > 0 && !fade.reversed()) fade.reverse(); });
+}, { passive: true });
 
 
 // process step images, in page order: steps 1-4
@@ -607,10 +649,17 @@ gsap.utils.toArray(".process-stepl, .process-stepr").forEach((text) => {
 
 
 // nav menu: the font size follows the screen, so re-measure the word widths after a resize
+// (phones fire resize when their address bar shows or hides; the menu's sizes don't change
+// then, so that's skipped: only a change of width or of the menu's font size re-measures)
 let menuResizeTimer;
+const getMenuSizeKey = () => `${window.innerWidth}|${getComputedStyle(menuItems[0]).fontSize}`;
+let menuSizeKey = getMenuSizeKey();
 window.addEventListener("resize", () => {
   clearTimeout(menuResizeTimer);
   menuResizeTimer = setTimeout(() => {
+    const key = getMenuSizeKey();
+    if (key === menuSizeKey) return;
+    menuSizeKey = key;
     const progress = tl.progress();
     // suppress events so this rebuild doesn't fire onReverseComplete and unpause scrolling
     tl.progress(0, true).invalidate().progress(progress, true);
@@ -970,12 +1019,34 @@ function panelAt(clientX) {
   return state.length - 1;
 }
 
-landingPanels.addEventListener("pointermove", (e) => setOpenPanel(panelAt(e.clientX)));
-landingPanels.addEventListener("pointerdown", (e) => setOpenPanel(panelAt(e.clientX)));
-landingPanels.addEventListener("pointerleave", () => setOpenPanel(-1));
+// mouse: the panel under the pointer opens, and they all close when it leaves the photos
+landingPanels.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") setOpenPanel(panelAt(e.clientX)); });
+landingPanels.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") setOpenPanel(panelAt(e.clientX)); });
+landingPanels.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") setOpenPanel(-1); });
+
+// touch (and pen): a tap opens a panel and it stays open; tapping it again, or anywhere off
+// the photos, closes it. The mouse version can't be used: a finger fires pointerleave the
+// moment it lifts (so a tap would open and shut at once), and every swipe to scroll starts
+// with a pointerdown. A click only fires for a tap, never for a scroll swipe.
+document.addEventListener("click", (e) => {
+  if (lastPointerType === "mouse") return;
+  if (landingPanels.contains(e.target)) {
+    const i = panelAt(e.clientX);
+    setOpenPanel(openPanel === i ? -1 : i);
+  } else if (openPanel >= 0) {
+    setOpenPanel(-1);
+  }
+});
 
 // size each photo to its full width and snap the panels to their layout (no animation)
-function sizePanels() {
+// (skipped when the section's size hasn't changed: phones fire resize when their address bar
+// shows or hides, but the section is 100svh, so it stays the same and a snap would cut a
+// panel's movement short)
+let panelsSizeKey = "";
+function sizePanels(e) {
+  const key = `${landingPanels.clientWidth}x${landingPanels.clientHeight}`;
+  if (e && e.type === "resize" && key === panelsSizeKey) return;
+  panelsSizeKey = key;
   total = landingPanels.clientWidth;
   imgWidths = panelImgs.map(fullWidth);
   panelImgs.forEach((img, i) => { img.style.width = `${imgWidths[i]}px`; });

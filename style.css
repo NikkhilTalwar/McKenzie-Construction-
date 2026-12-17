@@ -1391,8 +1391,9 @@ img.placeholder {
 .portfolio-imp {
     z-index: -1;         /* behind the P */
     width: 0.95em;
-    /* just left of the P. On narrow screens, where the word nearly fills the width, it slides
-       in behind the P as far as it needs to stay 0.5rem inside the screen:
+    /* just left of the P. The phone title size leaves room for it at every width (see the
+       titles in the phone section below); in case the word ever comes out wider (a fallback
+       font, say), it slides in behind the P rather than off the screen:
        (100vw - 5.67em) / 2 is the gap beside the word (PORTFOLIO is about 5.67em wide and its
        section has no side padding) */
     left: max(-0.64em, 0.5rem - (100vw - 5.67em) / 2);
@@ -1424,19 +1425,21 @@ html {
 }
 
 @media (width < 675px) {
-    /* the black section titles, all sized like PORTFOLIO: up to 6rem (72px), less on phones
-       narrower than that allows (6rem was wider than a phone for "PORTFOLIO") */
+    /* the black section titles, all the same size: up to 6rem (72px), and on narrow phones
+       small enough that PORTFOLIO and the star beside its P fit the screen with 0.5rem to
+       spare: the word is about 5.67em wide and the star reaches 0.64em past it, so the two
+       together need about 7em, centred: (100vw - 1rem) / 7 */
     .services-title,
     .process-title,
     .where-title,
     .past-projects-title,
     .contact-title {
-        font-size: min(6rem, 16vw);
+        font-size: min(6rem, 16vw, (100vw - 1rem) / 7);
     }
-    /* except OPERATIONS, the longest word (about 6.2em wide): where it wouldn't fit at that
-       size, it shrinks just enough to stay inside its section's side padding */
+    /* OPERATIONS, the longest word (about 6.2em wide), also stays inside its section's side
+       padding: on a few widths around 500-550px that makes it a little smaller than the rest */
     .where-title {
-        font-size: min(6rem, 16vw, (100vw - 2 * (var(--card-x) + var(--card-pad))) / 6.3);
+        font-size: min(6rem, 16vw, (100vw - 1rem) / 7, (100vw - 2 * (var(--card-x) + var(--card-pad))) / 6.3);
     }
 
     /* readable body text: the 75% sizing made these 12px (and the credits 8px) on phones */

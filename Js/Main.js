@@ -190,6 +190,7 @@ smoother.effects(".img-container",{speed: "auto"});
         document.documentElement.classList.remove("is-preloading");
         heroCover.remove();
         smoother.paused(false);
+        startPhotoTurns(); // phones: the stacked photos start taking turns (hero section below)
       });
   };
 
@@ -232,6 +233,8 @@ const menuBg = document.querySelector(" .menu-bg") ;
 const menuItems = document.querySelectorAll(" .menu-item") ;
 const navToggler = document. querySelector(" .nav-toggler");
 const siteNav = document.querySelector(".site-nav");
+// the menu stays hidden while it's closed (.menu.is-menu-hidden in style.css says why)
+menu.classList.add("is-menu-hidden");
 
 const items = [...menuItems].map((item) => {
   const index = item.querySelector(" .item-index");
@@ -292,6 +295,7 @@ const MENU_OPEN_SPEED = 1.6; // >1 plays the open animation faster (1 = original
 const onMenuClosed = () => {
   tl.pause(0);
   gsap.set(menu, { xPercent: 0 });
+  menu.classList.add("is-menu-hidden"); // hidden until next time (see style.css)
   smoother.paused(false);
   siteNav.classList.remove("menu-open");
   watchScrollAttempts(false);
@@ -307,6 +311,7 @@ const setMenuOpen = (open) => {
     watchScrollAttempts(true);
   }
   menu.classList.toggle("is-menu-open", isMenuOpen);
+  if (isMenuOpen) menu.classList.remove("is-menu-hidden");
   if (isMenuOpen) {
     // reopened mid-exit: drop the slide-off and replay the open animation from the start
     if (menuExit) {
@@ -880,14 +885,25 @@ gsap.fromTo(".services-vector path", { drawSVG: "0%" }, {
   }
 });
 
+// the tallest the screen gets. Phones hide their address bar as you scroll down, which makes
+// the screen taller and the last scroll position of the page earlier, but the scroll positions
+// below are worked out while the bar still shows. 100lvh is that taller height.
+const tallestScreenProbe = document.createElement("div");
+tallestScreenProbe.style.cssText =
+  "position: fixed; top: 0; width: 0; height: 100lvh; visibility: hidden; pointer-events: none;";
+document.body.appendChild(tallestScreenProbe);
+const tallestScreen = () => Math.max(tallestScreenProbe.offsetHeight, window.innerHeight);
+
 // operations, step 3 and contact background curves.
 // Operations uses the same range as services; contact is the short last section,
-// so it draws from when it enters the screen until the page ends.
+// so it draws from when it enters the screen until the section's bottom reaches the bottom of
+// the screen at its tallest. That's always reachable (the icon credits are still below it),
+// even once a phone's address bar has hidden, so the curve always finishes drawing.
 [
   [".where-vector path", ".where", "top 45%", "bottom 80%"],
   // step 3's arc: draws top to bottom while it crosses the screen
   [".step3-stroke path", ".step3-stroke", "top 85%", "bottom 45%"],
-  [".contact-vector path", ".contact-us", "top bottom", "max"]
+  [".contact-vector path", ".contact-us", "top bottom", () => `bottom bottom+=${tallestScreen() - window.innerHeight}`]
 ].forEach(([path, section, start, end]) => {
   gsap.fromTo(path, { drawSVG: "0%" }, {
     drawSVG: "100%",
@@ -898,26 +914,6 @@ gsap.fromTo(".services-vector path", { drawSVG: "0%" }, {
 
 
 
-// operations covers: scribbles over the title, column 1, column 2's text and the map are fully
-// drawn beforehand. As the section scrolls through, each one is erased in turn (end point back
-// to start point), revealing what's underneath. Scrubbed: tied to the scroll position.
-const whereCovers = gsap.timeline({
-  defaults: { ease: CustomEase.create("custom", "M0,0 C0.532,0 0.6,1 1,1 "), duration: 1.5 },
-  scrollTrigger: {
-    trigger: ".where",
-    start: "top 45%",
-    end: "bottom 85%",
-    // scrub: 1
-  }
-});
-whereCovers.set(".where-cover path", { drawSVG: "0% 100%" });
-[".where-cover-title", ".where-cover-col1", ".where-cover-col2", ".where-cover-map"].forEach((cover) => {
-  whereCovers
-    .to(`${cover} path`, { drawSVG: "100% 100%" })
-    // fully erased: hide it so the browser stops painting it at all
-    .set(cover, { visibility: "hidden" });
-});
-
 // hero: 5 photo panels side by side. Hovering a panel widens it until its whole photo shows,
 // the other panels narrow to share the rest, and their photos zoom out slightly.
 // Photos rest a little zoomed in, so zooming out never drops below full height (no gaps).
@@ -925,6 +921,7 @@ whereCovers.set(".where-cover path", { drawSVG: "0% 100%" });
 // and is cut down to its slice with clip-path, and the photos and dividing lines move with
 // transforms (GPU, sub-pixel). The widths follow their targets on a spring, so moving the
 // mouse across panels redirects the motion without restarting it (no stutter).
+// Phones get a different version: see "phones" further down.
 const landingPanels = document.querySelector(".landing-panels");
 const panels = gsap.utils.toArray(".landing-panel");
 const panelImgs = panels.map((panel) => panel.querySelector(".landing-img"));
@@ -933,6 +930,9 @@ const shrunkScale = 1;    // zoom of the photos that aren't hovered (1 = exactly
 const maxOpenShare = 0.7;  // the open panel never takes more than 70% of the width
 const SPRING = 10;         // spring speed: higher = snappier (10 settles in about 0.7s)
 let openPanel = -1;        // -1 = none hovered, all panels equal
+
+// phones: narrower than 675px, the same cut-off as the phone styles in style.css
+const phoneLayout = window.matchMedia("(width < 675px)");
 
 // the dividing lines between panels (their own elements, so they can move with transforms)
 const dividers = panels.slice(1).map(() => {
@@ -1003,6 +1003,7 @@ function stepPanels(time, deltaMs) {
 let panelsMoving = false;
 
 function setOpenPanel(i) {
+  if (phoneLayout.matches) return; // phones have no hover or tap effect
   if (i === openPanel) return;
   openPanel = i;
   if (!panelsMoving) { panelsMoving = true; gsap.ticker.add(stepPanels); }
@@ -1038,18 +1039,129 @@ document.addEventListener("click", (e) => {
   }
 });
 
-// size each photo to its full width and snap the panels to their layout (no animation)
+// phones: the photos are stacked as full-width bands, top to bottom, and take turns growing to
+// show more of themselves (zooming out slightly, as on desktop), in the order below. There's
+// no hover or tap. The same panels are used: each still covers the whole section and is cut
+// down to its band with clip-path, so nothing re-lays out while they move. It starts once the
+// intro has finished, and pauses while the opening section is off screen.
+const TURN_ORDER = [0, 1, 2, 3, 4, 3, 2, 1]; // down, then back up (0 = the top photo)
+const TURN_SHARE = 0.44;  // a growing photo takes 44% of the height; the other four share the rest
+const TURN_MOVE = 1.1;    // seconds for one photo to grow while the last one shrinks back
+const TURN_HOLD = 1.6;    // seconds each photo stays grown
+const turnWeight = TURN_SHARE * (panels.length - 1) / (1 - TURN_SHARE);
+const turnOpen = panels.map(() => 0); // how grown each photo is: 0 resting, 1 fully grown
+let turnSizes = [], stackHeight = 0;
+let turnStep = 0, turnCurrent = -1, turnTl = null, turnStarter = null;
+let introDone = false, heroOnScreen = true;
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+// each photo covers its band at the band's tallest, centred in it
+function sizeStack() {
+  const W = landingPanels.clientWidth;
+  stackHeight = landingPanels.clientHeight;
+  const tallest = TURN_SHARE * stackHeight;
+  turnSizes = panelImgs.map((img) => {
+    const nw = img.naturalWidth || 3, nh = img.naturalHeight || 4;
+    const f = Math.max(W / nw, tallest / nh);
+    img.style.width = `${nw * f}px`;
+    img.style.height = `${nh * f}px`;
+    return { x: (W - nw * f) / 2, h: nh * f };
+  });
+}
+
+function renderStack() {
+  const H = stackHeight;
+  const weights = turnOpen.map((o) => 1 + o * (turnWeight - 1));
+  const sum = weights.reduce((a, b) => a + b, 0);
+  let top = 0;
+  panels.forEach((panel, i) => {
+    const h = (weights[i] / sum) * H;
+    panel.style.clipPath = `inset(${top}px 0 ${Math.max(0, H - top - h)}px 0)`;
+    const zoom = restScale - (restScale - 1) * turnOpen[i];
+    panelImgs[i].style.transform =
+      `translate3d(${turnSizes[i].x}px, ${top + h / 2 - turnSizes[i].h / 2}px, 0) scale(${zoom})`;
+    if (i > 0) dividers[i - 1].style.transform = `translate3d(0, ${top}px, 0)`;
+    top += h;
+  });
+}
+
+// one turn: the next photo grows while every other photo eases back to resting, then a pause
+function nextTurn() {
+  let next = TURN_ORDER[turnStep++ % TURN_ORDER.length];
+  if (next === turnCurrent) next = TURN_ORDER[turnStep++ % TURN_ORDER.length];
+  const from = turnOpen.slice();
+  const p = { t: 0 };
+  turnTl = gsap.timeline({ onComplete: nextTurn })
+    .to(p, { t: 1, duration: TURN_MOVE, ease: "power2.inOut", onUpdate() {
+      turnOpen.forEach((_, i) => { turnOpen[i] = from[i] + ((i === next ? 1 : 0) - from[i]) * p.t; });
+      renderStack();
+    } })
+    .to({}, { duration: TURN_HOLD });
+  turnCurrent = next;
+  turnTl.paused(!heroOnScreen);
+}
+
+function stopTurns() {
+  if (turnStarter) turnStarter.kill();
+  if (turnTl) turnTl.kill();
+  turnStarter = turnTl = null;
+}
+
+// back to an even stack, and start again if this is a phone (people who ask their phone for
+// less motion keep the still, even stack)
+function restartTurns() {
+  stopTurns();
+  turnOpen.fill(0);
+  turnStep = 0;
+  turnCurrent = -1;
+  if (!phoneLayout.matches) return;
+  renderStack();
+  if (introDone && !reduceMotion.matches) turnStarter = gsap.delayedCall(0.6, nextTurn);
+}
+
+// called by the preloader once the heading is in and the photos show
+function startPhotoTurns() {
+  introDone = true;
+  restartTurns();
+}
+
+// pause while none of the opening section is on screen (going by its visible area, since a
+// section whose edge just touches the top of the screen still counts as "intersecting")
+new IntersectionObserver(([entry]) => {
+  heroOnScreen = entry.intersectionRatio > 0;
+  if (turnTl) turnTl.paused(!heroOnScreen);
+}, { threshold: [0, 0.001] }).observe(document.querySelector(".about-us"));
+
+// turning a phone sideways (or resizing a window) can cross the cut-off: stop whichever
+// version was moving and lay the photos out for the other
+phoneLayout.addEventListener("change", () => {
+  gsap.ticker.remove(stepPanels);
+  panelsMoving = false;
+  openPanel = -1;
+  sizePanels();
+  restartTurns();
+});
+reduceMotion.addEventListener("change", restartTurns);
+
+// size each photo and snap the panels to their layout (no animation): full width side by
+// side, or stacked on phones
 // (skipped when the section's size hasn't changed: phones fire resize when their address bar
 // shows or hides, but the section is 100svh, so it stays the same and a snap would cut a
 // panel's movement short)
 let panelsSizeKey = "";
 function sizePanels(e) {
-  const key = `${landingPanels.clientWidth}x${landingPanels.clientHeight}`;
+  const stacked = phoneLayout.matches;
+  const key = `${stacked ? "stacked" : "side"} ${landingPanels.clientWidth}x${landingPanels.clientHeight}`;
   if (e && e.type === "resize" && key === panelsSizeKey) return;
   panelsSizeKey = key;
+  if (stacked) {
+    sizeStack();
+    renderStack();
+    return;
+  }
   total = landingPanels.clientWidth;
   imgWidths = panelImgs.map(fullWidth);
-  panelImgs.forEach((img, i) => { img.style.width = `${imgWidths[i]}px`; });
+  panelImgs.forEach((img, i) => { img.style.width = `${imgWidths[i]}px`; img.style.height = ""; });
   const goal = targets();
   state.forEach((st, i) => Object.assign(st, { w: goal[i].w, wv: 0, s: goal[i].s, sv: 0 }));
   renderPanels();
@@ -1114,8 +1226,8 @@ window.addEventListener("resize", aimArrow);
 whereMap.complete || whereMap.addEventListener("load", aimArrow);
 document.fonts?.ready.then(aimArrow);
 
-// appended to the covers timeline, so it draws once the last cover (the map's) is erased
-whereCovers
+// the shaft and then the head draw in as the title comes into view (plays once on enter)
+gsap.timeline({ scrollTrigger: { trigger: whereTitle, start: "top 75%" } })
   .fromTo("#where-arrow-stem-mask .brush-reveal", { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.9, ease: "power2.inOut" })
   .fromTo("#where-arrow-head-mask .brush-reveal", { drawSVG: "0%" }, { drawSVG: "100%", duration: 0.6, ease: "power2.out" });
 

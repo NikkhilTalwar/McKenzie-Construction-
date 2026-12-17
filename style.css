@@ -218,6 +218,15 @@ nav {
     overflow: hidden;
 }
 
+/* the menu is hidden while it's closed: Main.js adds this class at the start and again once
+   the menu has slid away, and takes it off when the menu opens. Phone Safari takes a
+   full-screen fixed layer that's showing, even an empty one, for a bar along the bottom of
+   the screen, and covers the strip behind its address bar with a flat colour; with the menu
+   hidden, the page carries on behind the bar's frosted glass. */
+.menu.is-menu-hidden {
+    visibility: hidden;
+}
+
 .menu.is-menu-open {
     pointer-events: auto;
 }
@@ -851,7 +860,9 @@ nav {
     pointer-events: none;
 }
 /* contact is short and last on the page: anchor its curve to the bottom so it
-   rises behind the section above instead of running past the end of the page */
+   rises behind the section above. The line's last stretch carries on below the drawing (the
+   path's final "L" in index.html), past the end of the page, where #smooth-content clips it:
+   scrolled to the bottom, the line runs off the screen instead of stopping on it */
 .contact-vector {
     top: auto;
     bottom: 0;
@@ -983,48 +994,17 @@ nav {
         object-fit: cover; /* fills the frame edge to edge; trims the map's edges if the shapes differ */
     }
 
-/* operations covers: a scribble over the title, each text column and the map. Each one is
-   stretched over its element, sits on top of it, and is erased on scroll (Main.js).
-   Clicks pass through, so the map can still be opened. */
+/* operations: the title holds the brush arrow (Main.js aims it at the map) and the map holds
+   the cross behind it, so both are placed relative to these boxes */
 .where-title,
-.where-text,
-.where-text1,
 .where-map {
     position: relative;
 }
 
-/* the title's box hugs the word, so its cover fits the word rather than the whole row */
+/* the title's box hugs the word, so the arrow starts right beside it */
 .where-title {
     width: fit-content;
     margin-inline: auto;
-}
-.where-cover-title{
-    transform: translateY(-15%);
-    scale:1.2;
-}
-.where-cover-col1{
-    scale:1.2;
-}
-.where-cover-col2{
-    scale:1.2;
-}
-.where-cover-map{
-    scale:1.2;
-}
-.where-cover {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 2;
-    overflow: visible; /* the scribbles' round ends can reach slightly past the element */
-    pointer-events: none;
-    /* own layer: while a scribble is erased only the scribble repaints, not the text under it.
-       The scribbles are pre-rendered images (Media/Vector 464-467.webp, made from the .svg
-       files) because redrawing the huge vector shapes every frame was what dropped frames.
-       The same goes for every brush drawing on the page (service circle, crosses, crowns...):
-       the page uses the .webp copies; the .svg files are kept as the editable originals. */
-    will-change: transform;
 }
 
 .past-projects-title{
@@ -1295,7 +1275,7 @@ img.placeholder {
     height: auto;
     overflow: visible; /* the brush is drawn in through a mask (Main.js), which reaches past the box */
     pointer-events: none;
-    will-change: transform; /* own layer: the draw-in repaints only the crown (see .where-cover) */
+    will-change: transform; /* own layer: the draw-in repaints only the crown (see .services-circle) */
 }
 .contact-crown-left  { width: 0.45em; right: 100%; bottom: 55%; translate: 0.25em -0.27em; }
 .contact-crown-right { width: 0.55em; left: 100%;  bottom: 20%; translate: -0.15em -0.57em; }
@@ -1357,7 +1337,11 @@ img.placeholder {
     height: auto;
     overflow: visible;
     pointer-events: none;
-    will-change: transform; /* own layer: the draw-in repaints only the brush (see .where-cover) */
+    /* own layer: while the brush draws in, only the brush repaints, not the text under it.
+       Every brush drawing on the page (service circle, crosses, crowns...) is a pre-rendered
+       .webp copy, because redrawing the big vector shapes every frame dropped frames; the
+       .svg files in Media/ are kept as the editable originals. */
+    will-change: transform;
 }
 .services-circle {
     z-index: 0;     /* behind the letters */
@@ -1386,10 +1370,10 @@ img.placeholder {
     height: auto;
     overflow: visible;
     pointer-events: none;
-    will-change: transform; /* own layer: the draw-in repaints only the brush (see .where-cover) */
+    will-change: transform; /* own layer: the draw-in repaints only the brush (see .services-circle) */
 }
 .where-arrow {
-    z-index: 3;          /* above the title's cover scribble */
+    z-index: 3;
     /* fallback spot until Main.js aims it at the map (aimArrow sets width/left/top/rotation) */
     width: 1.15em;
     left: calc(100% + 0.05em);
@@ -1398,7 +1382,11 @@ img.placeholder {
 .portfolio-imp {
     z-index: -1;         /* behind the P */
     width: 0.95em;
-    left: -0.72em;
+    /* just left of the P. On narrow screens, where the word nearly fills the width, it slides
+       in behind the P as far as it needs to stay 0.5rem inside the screen:
+       (100vw - 5.67em) / 2 is the gap beside the word (PORTFOLIO is about 5.67em wide and its
+       section has no side padding) */
+    left: max(-0.64em, 0.5rem - (100vw - 5.67em) / 2);
     top: -0.38em;
 }
 
@@ -1419,17 +1407,27 @@ html {
    scrolling), so without this the page becomes wider than the phone and drags sideways.
    clip (not hidden) cuts the overflow without making a scroll box, so pins and the
    smoother behave exactly as before. !important because ScrollSmoother writes
-   overflow: visible onto this element itself; clip only affects sideways, so its
-   vertical "visible" still holds. */
+   overflow: visible onto this element itself. It clips the bottom too, at the end of the
+   page: the contact curve's line carries on past it (.contact-vector), and unclipped
+   that would make the page longer, bringing the line's end back on screen. */
 #smooth-content {
-    overflow-x: clip !important;
+    overflow: clip !important;
 }
 
 @media (width < 675px) {
-    /* the two big titles: 6rem (72px) was wider than a phone for "PORTFOLIO" */
+    /* the black section titles, all sized like PORTFOLIO: up to 6rem (72px), less on phones
+       narrower than that allows (6rem was wider than a phone for "PORTFOLIO") */
+    .services-title,
     .process-title,
-    .past-projects-title {
+    .where-title,
+    .past-projects-title,
+    .contact-title {
         font-size: min(6rem, 16vw);
+    }
+    /* except OPERATIONS, the longest word (about 6.2em wide): where it wouldn't fit at that
+       size, it shrinks just enough to stay inside its section's side padding */
+    .where-title {
+        font-size: min(6rem, 16vw, (100vw - 2 * (var(--card-x) + var(--card-pad))) / 6.3);
     }
 
     /* readable body text: the 75% sizing made these 12px (and the credits 8px) on phones */
@@ -1449,6 +1447,21 @@ html {
     .caterpillar-buttons button {
         min-height: 44px;
         min-width: 44px;
+    }
+}
+
+/* phones: the five opening photos are stacked as full-width bands instead of side by side,
+   and take turns growing on their own (Main.js, which uses the same 675px cut-off). There's
+   no hover or tap effect, so the photos ignore the pointer. */
+@media (width < 675px) {
+    .landing-panels {
+        pointer-events: none;
+    }
+    /* the dividing lines run across instead of down (Main.js moves them into place) */
+    .landing-divider {
+        width: 100%;
+        height: 1.5px;
+        margin-top: -0.75px;
     }
 }
 

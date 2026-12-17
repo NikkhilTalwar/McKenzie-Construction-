@@ -1056,12 +1056,21 @@ nav {
 
 .caterpillar img {
   width: 20vw;
+  /* every slot the same shape, whatever the photo's: each photo fills its slot, cropped to fit
+     (enlarged, it shows in full) */
+  aspect-ratio: 832 / 1136;
+  object-fit: cover;
   position: relative;
   border-radius: 4.5px;
   display: block;
   @media (width < 675px) {
     width: 70vw;
   }
+}
+
+/* four slots: the photos after the first four wait, hidden, until Next / Previous brings them in */
+.caterpillar img:nth-child(n + 5 of :not(.hide)) {
+  display: none;
 }
 
 .caterpillar img.hide {

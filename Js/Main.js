@@ -170,10 +170,10 @@ smoother.effects(".img-container",{speed: "auto"});
     if (finished) return;
     finished = true;
     preloaderDone = true;
-    // the services hover photos (19, about 1.6MB) only appear on hover/tap further down the
-    // page, so index.html gives them data-src instead of src and the loading screen doesn't wait
-    // for them; they start downloading now
-    document.querySelectorAll("img.swipeimage[data-src]").forEach((img) => {
+    // the services hover photos (19, about 1.6MB) and the portfolio photos only appear further
+    // down the page, so index.html gives them data-src instead of src and the loading screen
+    // doesn't wait for them; they start downloading now
+    document.querySelectorAll("img[data-src]").forEach((img) => {
       img.src = img.dataset.src;
       img.removeAttribute("data-src");
     });
@@ -190,7 +190,7 @@ smoother.effects(".img-container",{speed: "auto"});
         document.documentElement.classList.remove("is-preloading");
         heroCover.remove();
         smoother.paused(false);
-        startPhotoTurns(); // phones: the stacked photos start taking turns (hero section below)
+        startPhotoTurns(); // the opening photos start taking turns (hero section below)
       });
   };
 
@@ -921,7 +921,8 @@ const tallestScreen = () => Math.max(tallestScreenProbe.offsetHeight, window.inn
 // and is cut down to its slice with clip-path, and the photos and dividing lines move with
 // transforms (GPU, sub-pixel). The widths follow their targets on a spring, so moving the
 // mouse across panels redirects the motion without restarting it (no stutter).
-// Phones get a different version: see "phones" further down.
+// Left alone, the photos also take turns opening, and the mouse takes over whenever it's on
+// them; phones get a stacked version (see "taking turns" further down).
 const landingPanels = document.querySelector(".landing-panels");
 const panels = gsap.utils.toArray(".landing-panel");
 const panelImgs = panels.map((panel) => panel.querySelector(".landing-img"));
@@ -929,7 +930,9 @@ const restScale = 1.08;   // zoom of every photo when nothing is hovered
 const shrunkScale = 1;    // zoom of the photos that aren't hovered (1 = exactly fills the height)
 const maxOpenShare = 0.7;  // the open panel never takes more than 70% of the width
 const SPRING = 10;         // spring speed: higher = snappier (10 settles in about 0.7s)
-let openPanel = -1;        // -1 = none hovered, all panels equal
+let openPanel = -1;        // the open panel: the hovered (or tapped) one, else the one whose turn it is; -1 = none, all equal
+let userPanel = -1;        // the panel the mouse is over, or that was tapped open; -1 = none
+let turnPanel = -1;        // the panel whose turn it is to open on its own (desktop); -1 = none
 
 // phones: narrower than 675px, the same cut-off as the phone styles in style.css
 const phoneLayout = window.matchMedia("(width < 675px)");
@@ -1002,11 +1005,23 @@ function stepPanels(time, deltaMs) {
 }
 let panelsMoving = false;
 
-function setOpenPanel(i) {
+function updateOpenPanel() {
   if (phoneLayout.matches) return; // phones have no hover or tap effect
+  const i = userPanel >= 0 ? userPanel : turnPanel;
   if (i === openPanel) return;
   openPanel = i;
   if (!panelsMoving) { panelsMoving = true; gsap.ticker.add(stepPanels); }
+}
+
+// hover or tap: open panel i (-1 = close). The photos stop taking turns while the visitor has
+// one open, and carry on a moment after they let go
+function setOpenPanel(i) {
+  if (phoneLayout.matches) return;
+  if (i === userPanel) return;
+  userPanel = i;
+  if (i >= 0) pauseDeskTurns();
+  else resumeDeskTurns();
+  updateOpenPanel();
 }
 
 // which panel the pointer is over, from the panels' current edges
@@ -1033,17 +1048,25 @@ document.addEventListener("click", (e) => {
   if (lastPointerType === "mouse") return;
   if (landingPanels.contains(e.target)) {
     const i = panelAt(e.clientX);
-    setOpenPanel(openPanel === i ? -1 : i);
-  } else if (openPanel >= 0) {
+    setOpenPanel(userPanel === i ? -1 : i);
+  } else if (userPanel >= 0) {
     setOpenPanel(-1);
   }
 });
 
-// phones: the photos are stacked as full-width bands, top to bottom, and take turns growing to
-// show more of themselves (zooming out slightly, as on desktop), in the order below. There's
-// no hover or tap. The same panels are used: each still covers the whole section and is cut
-// down to its band with clip-path, so nothing re-lays out while they move. It starts once the
-// intro has finished, and pauses while the opening section is off screen.
+// taking turns: once the intro has finished, the photos open one at a time on their own, in
+// the orders below, pausing while the opening section is off screen. People who ask their
+// device for less motion keep the still, even photos.
+// Desktop: the panels open the same way hovering does (on the spring above), right to left
+// and back. Hovering (or tapping) a photo takes over straight away; once the mouse leaves the
+// photos, they even out and the turns carry on with the next photo in line.
+const DESK_TURN_ORDER = [4, 3, 2, 1, 0, 1, 2, 3]; // right to left, then back (0 = the leftmost photo)
+const DESK_TURN_EVERY = 2.4;  // seconds from one photo opening to the next (the spring takes ~0.7s of it)
+const DESK_TURN_RESUME = 1;   // seconds after the mouse leaves before the turns carry on
+// Phones: the photos are stacked as full-width bands, top to bottom, and take turns growing to
+// show more of themselves (zooming out slightly, as on desktop). There's no hover or tap.
+// The same panels are used: each still covers the whole section and is cut down to its band
+// with clip-path, so nothing re-lays out while they move.
 const TURN_ORDER = [0, 1, 2, 3, 4, 3, 2, 1]; // down, then back up (0 = the top photo)
 const TURN_SHARE = 0.44;  // a growing photo takes 44% of the height; the other four share the rest
 const TURN_MOVE = 1.1;    // seconds for one photo to grow while the last one shrinks back
@@ -1101,22 +1124,50 @@ function nextTurn() {
   turnTl.paused(!heroOnScreen);
 }
 
+// desktop: open the next photo in line, then wait for the one after
+function nextDeskTurn() {
+  let next = DESK_TURN_ORDER[turnStep++ % DESK_TURN_ORDER.length];
+  if (next === turnPanel) next = DESK_TURN_ORDER[turnStep++ % DESK_TURN_ORDER.length];
+  turnPanel = next;
+  updateOpenPanel();
+  turnTl = gsap.delayedCall(DESK_TURN_EVERY, nextDeskTurn);
+  turnTl.paused(!heroOnScreen);
+}
+
+// desktop: the visitor has a photo open, so the turns wait (where they are in the order)
+function pauseDeskTurns() {
+  stopTurns();
+  turnPanel = -1;
+}
+
+// desktop: the visitor let go; carry on with the next photo in line after a moment
+function resumeDeskTurns() {
+  stopTurns();
+  turnPanel = -1;
+  if (introDone && !reduceMotion.matches) turnStarter = gsap.delayedCall(DESK_TURN_RESUME, nextDeskTurn);
+}
+
 function stopTurns() {
   if (turnStarter) turnStarter.kill();
   if (turnTl) turnTl.kill();
   turnStarter = turnTl = null;
 }
 
-// back to an even stack, and start again if this is a phone (people who ask their phone for
-// less motion keep the still, even stack)
+// back to even photos, and start the turns again from the beginning
 function restartTurns() {
   stopTurns();
   turnOpen.fill(0);
   turnStep = 0;
   turnCurrent = -1;
-  if (!phoneLayout.matches) return;
-  renderStack();
-  if (introDone && !reduceMotion.matches) turnStarter = gsap.delayedCall(0.6, nextTurn);
+  turnPanel = -1;
+  const canStart = introDone && !reduceMotion.matches;
+  if (phoneLayout.matches) {
+    renderStack();
+    if (canStart) turnStarter = gsap.delayedCall(0.6, nextTurn);
+  } else {
+    updateOpenPanel();
+    if (canStart && userPanel < 0) turnStarter = gsap.delayedCall(0.6, nextDeskTurn);
+  }
 }
 
 // called by the preloader once the heading is in and the photos show
@@ -1137,7 +1188,7 @@ new IntersectionObserver(([entry]) => {
 phoneLayout.addEventListener("change", () => {
   gsap.ticker.remove(stepPanels);
   panelsMoving = false;
-  openPanel = -1;
+  openPanel = userPanel = turnPanel = -1;
   sizePanels();
   restartTurns();
 });
